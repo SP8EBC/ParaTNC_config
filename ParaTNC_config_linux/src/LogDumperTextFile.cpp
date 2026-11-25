@@ -1029,7 +1029,19 @@ void LogDumperTextFile::storeFromJsonDescription (const event_log_exposed_t *eve
 	add_cell_fmt (table, "%s, %s, %s", param.c_str(), param2.c_str(), wparam.c_str());
 	next_row (table);
 	set_span (table, 7, 1);
-	add_cell_fmt (table, " test test test ");
+	const std::string wparam2 =
+		jsonDescriptionParametersHelper (jsonDescription,
+										 EventDescriptionObjectParameterSelector::WPARAM2,
+										 eventLogEntry->wparam2);
+	const std::string lparam =
+		jsonDescriptionParametersHelper (jsonDescription,
+										 EventDescriptionObjectParameterSelector::LPARAM,
+										 eventLogEntry->lparam);
+	const std::string lparam2 =
+		jsonDescriptionParametersHelper (jsonDescription,
+										 EventDescriptionObjectParameterSelector::LPARAM2,
+										 eventLogEntry->lparam2);
+	add_cell_fmt (table, "%s, %s, %s", wparam2.c_str(), lparam.c_str(), lparam2.c_str());
 	next_row (table);
 	set_hline (table, BORDER_SINGLE);
 }
