@@ -41,6 +41,12 @@
 #define BASIC_WX_TRANSMIT_PERIOD		0x98		// uint8_t
 #define BASIC_BEACON_TRANSMIT_PERIOD	0x99		// uint8_t
 #define BASIC_WX_DOUBLE_TRANSMIT		0x9A		// uint8_t
+#define BASIC_WX_ENGINNERING_1			0x9B		// uint8_t
+#define BASIC_WX_ENGINEERING_2			0x9C		// uint8_t
+#define BASIC_BATTERY_SCALING_A			0x9D		// uint16_t
+#define BASIC_BATTERY_SCALING_B			0x9F		// uint16_t
+#define BASIC_UDS_DIAG_SEC_ACCESS		0xA1		// uint32_t
+#define BASIC_WX_TRANSMIT_PERIOD_AGGRESSIVE_PSAVE	0xA5	// uint8_t
 
 #define MODE_DIGI_OFFSET				0x0			// uint8_t
 #define MODE_WX_OFFSET					0x1			// uint8_t
@@ -59,6 +65,9 @@
 #define MODE_POWERSAVE_OFFSET			0xE			// uint8_t
 #define MODE_POWERSAVE_KEEP_GSM_OFFSET	0xF			// uint8_t
 #define MODE_GSM_OFFSET					0x10		// uint8_t
+#define MODE_NVM_LOGGER_OFFSET			0x11		// uint8_t
+#define MODE_POWERSAVE_AGGRESSIVE_SCHEDULE_START	0x12	// uint8_t
+#define MODE_POWERSAVE_AGGRESSIVE_SCHEDULE_STOP		0x13	// uint8_t
 
 #define SOURCE_TEMPERATURE_OFFSET		0x0			// uint8_t
 #define SOURCE_PRESSURE_OFFSET			0x1			// uint8_t
