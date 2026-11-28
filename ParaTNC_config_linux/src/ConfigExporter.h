@@ -64,6 +64,7 @@ class ConfigExporter {
 	void addSection (const std::string &sectionName);
 	void addSetting (const std::string &key, uint8_t value, const std::string &typeComment);
 	void addSetting (const std::string &key, uint16_t value, const std::string &typeComment);
+	void addSetting (const std::string &key, uint32_t value, const std::string &typeComment);
 	void addSetting (const std::string &key, float value, const std::string &typeComment);
 	void addSetting (const std::string &key, bool value, const std::string &typeComment);
 	void addSetting (const std::string &key, const std::string &value,
@@ -75,6 +76,8 @@ class ConfigExporter {
 	void addSettingPowersave (const std::string &key, uint8_t value,
 							  const std::string &typeComment);
 	void addSettingWx (const std::string &key, uint8_t value, const std::string &typeComment);
+	void addSettingButton (const std::string &key, BasicConfigButtonFunction value,
+						   const std::string &typeComment);
 
 	std::string escapeValue (const std::string &value);
 	std::string formatFloat (float value);

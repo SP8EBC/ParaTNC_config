@@ -78,8 +78,8 @@ bool ConfigImporter::allSet ()
 {
 	bool result = false;
 
-	const bool basicResult = checkFlags (basicFlags, 12);
-	const bool modeResult = checkFlags (modeFlags, 16);
+	const bool basicResult = checkFlags (basicFlags, 20);
+	const bool modeResult = checkFlags (modeFlags, 19);
 	const bool sourceResult = checkFlags (sourceFlags, 3);
 	const bool umbResult = checkFlags (umbFlags, 6);
 	const bool rtuResult = checkFlags (rtuFlags, 9);
@@ -278,6 +278,42 @@ void ConfigImporter::parseBasicConfigSetting (const std::string &key, const std:
 		CONFIG_IMPORTE_SET_FLAG (basicFlags, 12);
 		basic.setWxDoubleTransmit (parseUint8 (value));
 	}
+	else if (key == "engineering1") {
+		CONFIG_IMPORTE_SET_FLAG (basicFlags, 13);
+		basic.setEngineering1 (parseUint8 (value));
+	}
+	else if (key == "engineering2") {
+		CONFIG_IMPORTE_SET_FLAG (basicFlags, 14);
+		basic.setEngineering2 (parseUint8 (value));
+	}
+	else if (key == "batteryscalinga") {
+		CONFIG_IMPORTE_SET_FLAG (basicFlags, 15);
+		basic.setBatteryScalingA (parseUint16 (value));
+	}
+	else if (key == "batteryscalingb") {
+		CONFIG_IMPORTE_SET_FLAG (basicFlags, 16);
+		basic.setBatteryScalingB (parseUint16 (value));
+	}
+	else if (key == "buttononeleft") {
+		CONFIG_IMPORTE_SET_FLAG (basicFlags, 17);
+		BasicConfigButton button (value);
+		basic.setButtonOneLeft (button.function);
+	}
+	else if (key == "buttontworight") {
+		CONFIG_IMPORTE_SET_FLAG (basicFlags, 18);
+		BasicConfigButton button (value);
+		basic.setButtonTwoRight (button.function);
+	}
+	else if (key == "wxtransmitperiodaggressivepwrsave") {
+		CONFIG_IMPORTE_SET_FLAG (basicFlags, 20);
+		basic.setWxTransmitPeriodAggressivePwrsave (parseUint8 (value));
+	}
+	//else if (key == "udsdiagsecurityaccess") {
+		// TODO: Currently this is not fully implemented in the controller, but the firmware
+		// expect this to be set to something
+		CONFIG_IMPORTE_SET_FLAG (basicFlags, 19);
+		basic.setUdsDiagSecurityAccess (0xDEADBEEFu);
+	//}
 }
 
 void ConfigImporter::parseModeConfigSetting (const std::string &key, const std::string &value)
@@ -375,6 +411,18 @@ void ConfigImporter::parseModeConfigSetting (const std::string &key, const std::
 		CONFIG_IMPORTE_SET_FLAG (modeFlags, 16);
 		mode.setGsm (parseUint8 (value));
 	}
+	else if (key == "nvmlogger") {
+		CONFIG_IMPORTE_SET_FLAG (modeFlags, 17);
+		mode.setNvmLogger (parseUint8 (value));
+	}
+	else if (key == "powersaveaggressiveschedulestart") {
+		CONFIG_IMPORTE_SET_FLAG (modeFlags, 18);
+		mode.setPowersaveAggressiveScheduleStart (parseUint8 (value));
+	}
+	else if (key == "powersaveaggressiveschedulestop") {
+		CONFIG_IMPORTE_SET_FLAG (modeFlags, 19);
+		mode.setPowersaveAggressiveScheduleStop (parseUint8 (value));
+	}
 }
 
 void ConfigImporter::parseSourceConfigSetting (const std::string &key, const std::string &value)
@@ -470,7 +518,7 @@ void ConfigImporter::parseRtuConfigSetting (const std::string &key, const std::s
 		CONFIG_IMPORTE_SET_FLAG (rtuFlags, 1);
 		rtu.setSlaveParity (parseUint8 (value));
 	}
-	else if (key == "slaveStopbits") {
+	else if (key == "slavestopbits") {
 		CONFIG_IMPORTE_SET_FLAG (rtuFlags, 2);
 		rtu.setSlaveStopBits (parseUint8 (value));
 	}
@@ -661,6 +709,33 @@ uint16_t ConfigImporter::parseUint16 (const std::string &value)
 	}
 	catch (...) {
 		return 0;
+	}
+}
+
+uint32_t ConfigImporter::parseUint32 (const std::string &value)
+{
+	// base 0 accepts decimal, hex with 0x prefix and octal with 0 prefix
+	size_t consumed = 0;
+	unsigned long long val = 0;
+	try {
+		val = std::stoull (value, &consumed, 0);
+	}
+	catch (...) {
+		std::cout << "E = ConfigImporter::parseUint32, cannot parse value: " << value << std::endl;
+		throw std::out_of_range ("malformed input");
+	}
+
+	if (consumed != value.length ()) {
+		std::cout << "E = ConfigImporter::parseUint32, trailing garbage in value: " << value
+				  << std::endl;
+		throw std::out_of_range ("malformed input");
+	}
+	else if (val > 0xFFFFFFFFULL) {
+		std::cout << "E = ConfigImporter::parseUint32, value too big: " << value << std::endl;
+		throw std::out_of_range ("malformed input");
+	}
+	else {
+		return static_cast<uint32_t> (val);
 	}
 }
 

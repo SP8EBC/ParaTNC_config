@@ -17,6 +17,7 @@
 #include <string>
 
 #include "stored_configuration_nvm/config_data.h"
+#include "IConfig.h"
 
 // ============================================================================
 // Specific decoders/encoders to more user-friendy values for PT sensor config
@@ -757,6 +758,86 @@ struct ModeConfigWx {
 		}
 
 		return out;
+	}
+};
+
+// ============================================================================
+// Specific decoders/encoders to more user-friendy values for button functions
+// ============================================================================
+
+struct BasicConfigButton {
+	BasicConfigButtonFunction function;
+
+	/**
+	 * @brief converts value to string to be stored in configuration text file
+	 */
+	std::string toString () const
+	{
+		switch (function) {
+		case BasicConfigButtonFunction::DISABLED: return "DISABLED";
+		case BasicConfigButtonFunction::SEND_WX: return "SEND_WX";
+		case BasicConfigButtonFunction::SEND_WX_INET: return "SEND_WX_INET";
+		case BasicConfigButtonFunction::SEND_BEACON: return "SEND_BEACON";
+		case BasicConfigButtonFunction::UART_KISS: return "UART_KISS";
+		case BasicConfigButtonFunction::UART_LOG: return "UART_LOG";
+		case BasicConfigButtonFunction::RESET_GSM_GPRS: return "RESET_GSM_GPRS";
+		case BasicConfigButtonFunction::RECONNECT_APRSIS: return "RECONNECT_APRSIS";
+		case BasicConfigButtonFunction::SIMULATE_APRSIS_TIMEOUT: return "SIMULATE_APRSIS_TIMEOUT";
+		default:
+			std::cout << "E = BasicConfigButton::toString, screwed function value: "
+					  << (int)function << std::endl;
+			throw std::out_of_range ("unknown value of function in BasicConfigButton");
+		}
+	}
+
+	/**
+	 * @brief Wraps a value returned by IBasicConfig::getButtonOneLeft/getButtonTwoRight
+	 */
+	BasicConfigButton (BasicConfigButtonFunction from) : function (from) {}
+
+	/**
+	 * @brief Converts string read from configuration text file to internal value used by this
+	 * config tool
+	 */
+	BasicConfigButton (std::string from)
+	{
+		std::string upper = from;
+		std::transform (upper.begin (), upper.end (), upper.begin (), [] (unsigned char c) {
+			return std::toupper (c);
+		});
+
+		if (upper == "DISABLED") {
+			function = BasicConfigButtonFunction::DISABLED;
+		}
+		else if (upper == "SEND_WX") {
+			function = BasicConfigButtonFunction::SEND_WX;
+		}
+		else if (upper == "SEND_WX_INET") {
+			function = BasicConfigButtonFunction::SEND_WX_INET;
+		}
+		else if (upper == "SEND_BEACON") {
+			function = BasicConfigButtonFunction::SEND_BEACON;
+		}
+		else if (upper == "UART_KISS") {
+			function = BasicConfigButtonFunction::UART_KISS;
+		}
+		else if (upper == "UART_LOG") {
+			function = BasicConfigButtonFunction::UART_LOG;
+		}
+		else if (upper == "RESET_GSM_GPRS") {
+			function = BasicConfigButtonFunction::RESET_GSM_GPRS;
+		}
+		else if (upper == "RECONNECT_APRSIS") {
+			function = BasicConfigButtonFunction::RECONNECT_APRSIS;
+		}
+		else if (upper == "SIMULATE_APRSIS_TIMEOUT") {
+			function = BasicConfigButtonFunction::SIMULATE_APRSIS_TIMEOUT;
+		}
+		else {
+			std::cout << "E = BasicConfigButton::BasicConfigButton, from: " << from << std::endl;
+			throw std::out_of_range ("unknown value from text config to construct an instance of "
+									 "BasicConfigButton from!");
+		}
 	}
 };
 

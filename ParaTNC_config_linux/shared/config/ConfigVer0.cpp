@@ -181,6 +181,92 @@ void BasicConfig::setWxDoubleTransmit(bool doubleTransmit) {
     writeValue<bool>(CONFIG_BASIC_OFFSET + BASIC_WX_DOUBLE_TRANSMIT, doubleTransmit);
 }
 
+uint8_t BasicConfig::getEngineering1() const {
+    return readValue<uint8_t>(CONFIG_BASIC_OFFSET + BASIC_WX_ENGINEERING_1);
+}
+
+uint8_t BasicConfig::getEngineering2() const {
+    return readValue<uint8_t>(CONFIG_BASIC_OFFSET + BASIC_WX_ENGINEERING_2);
+}
+
+uint16_t BasicConfig::getBatteryScalingA() const {
+    return readValue<uint16_t>(CONFIG_BASIC_OFFSET + BASIC_BATTERY_SCALING_A);
+}
+
+uint16_t BasicConfig::getBatteryScalingB() const {
+    return readValue<uint16_t>(CONFIG_BASIC_OFFSET + BASIC_BATTERY_SCALING_B);
+}
+
+BasicConfigButtonFunction BasicConfig::toButtonFunction(uint8_t raw) {
+    switch (raw) {
+        case 0U: return BasicConfigButtonFunction::DISABLED;
+        case 1U: return BasicConfigButtonFunction::SEND_WX;
+        case 2U: return BasicConfigButtonFunction::SEND_WX_INET;
+        case 3U: return BasicConfigButtonFunction::SEND_BEACON;
+        case 4U: return BasicConfigButtonFunction::UART_KISS;
+        case 5U: return BasicConfigButtonFunction::UART_LOG;
+        case 6U: return BasicConfigButtonFunction::RESET_GSM_GPRS;
+        case 7U: return BasicConfigButtonFunction::RECONNECT_APRSIS;
+        case 8U: return BasicConfigButtonFunction::SIMULATE_APRSIS_TIMEOUT;
+        default:
+            std::cout << "E = BasicConfig::toButtonFunction, screwed button function value: "
+                      << (int)raw << std::endl;
+            throw std::out_of_range("malformed input");
+    }
+}
+
+BasicConfigButtonFunction BasicConfig::getButtonOneLeft() const {
+    return toButtonFunction(readValue<uint8_t>(CONFIG_BASIC_OFFSET + BASIC_BUTTON_ONE_LEFT));
+}
+
+BasicConfigButtonFunction BasicConfig::getButtonTwoRight() const {
+    return toButtonFunction(readValue<uint8_t>(CONFIG_BASIC_OFFSET + BASIC_BUTTON_TWO_RIGHT));
+}
+
+uint32_t BasicConfig::getUdsDiagSecurityAccess() const {
+    return readValue<uint32_t>(CONFIG_BASIC_OFFSET + BASIC_UDS_DIAG_SEC_ACCESS);
+}
+
+uint8_t BasicConfig::getWxTransmitPeriodAggressivePwrsave() const {
+    return readValue<uint8_t>(CONFIG_BASIC_OFFSET + BASIC_WX_TRANSMIT_PERIOD_AGGRESSIVE_PSAVE);
+}
+
+void BasicConfig::setEngineering1(uint8_t engineering) {
+    writeValue<uint8_t>(CONFIG_BASIC_OFFSET + BASIC_WX_ENGINEERING_1, engineering);
+}
+
+void BasicConfig::setEngineering2(uint8_t engineering) {
+    writeValue<uint8_t>(CONFIG_BASIC_OFFSET + BASIC_WX_ENGINEERING_2, engineering);
+}
+
+void BasicConfig::setBatteryScalingA(uint16_t scaling) {
+    writeValue<uint16_t>(CONFIG_BASIC_OFFSET + BASIC_BATTERY_SCALING_A, scaling);
+}
+
+void BasicConfig::setBatteryScalingB(uint16_t scaling) {
+    writeValue<uint16_t>(CONFIG_BASIC_OFFSET + BASIC_BATTERY_SCALING_B, scaling);
+}
+
+void BasicConfig::setButtonOneLeft(BasicConfigButtonFunction function) {
+    // round-trip through decoder to reject values casted from outside of the enum
+    const uint8_t raw = static_cast<uint8_t>(toButtonFunction(static_cast<uint8_t>(function)));
+    writeValue<uint8_t>(CONFIG_BASIC_OFFSET + BASIC_BUTTON_ONE_LEFT, raw);
+}
+
+void BasicConfig::setButtonTwoRight(BasicConfigButtonFunction function) {
+    // round-trip through decoder to reject values casted from outside of the enum
+    const uint8_t raw = static_cast<uint8_t>(toButtonFunction(static_cast<uint8_t>(function)));
+    writeValue<uint8_t>(CONFIG_BASIC_OFFSET + BASIC_BUTTON_TWO_RIGHT, raw);
+}
+
+void BasicConfig::setUdsDiagSecurityAccess(uint32_t access) {
+    writeValue<uint32_t>(CONFIG_BASIC_OFFSET + BASIC_UDS_DIAG_SEC_ACCESS, access);
+}
+
+void BasicConfig::setWxTransmitPeriodAggressivePwrsave(uint8_t period) {
+    writeValue<uint8_t>(CONFIG_BASIC_OFFSET + BASIC_WX_TRANSMIT_PERIOD_AGGRESSIVE_PSAVE, period);
+}
+
 // ============================================================================
 // MODE Configuration Implementation
 // ============================================================================
@@ -202,6 +288,9 @@ uint8_t ModeConfig::getDigiDelay100msec() const { return readValue<uint8_t>(CONF
 uint8_t ModeConfig::getPowersave() const { return readValue<uint8_t>(CONFIG_MODE_OFSET + MODE_POWERSAVE_OFFSET); }
 bool ModeConfig::getPowersaveKeepGsm() const { return readValue<bool>(CONFIG_MODE_OFSET + MODE_POWERSAVE_KEEP_GSM_OFFSET); }
 bool ModeConfig::getGsm() const { return readValue<bool>(CONFIG_MODE_OFSET + MODE_GSM_OFFSET); }
+uint8_t ModeConfig::getNvmLogger() const { return readValue<uint8_t>(CONFIG_MODE_OFSET + MODE_NVM_LOGGER_OFFSET); }
+uint8_t ModeConfig::getPowersaveAggressiveScheduleStart() const { return readValue<uint8_t>(CONFIG_MODE_OFSET + MODE_POWERSAVE_AGGRESSIVE_SCHEDULE_START); }
+uint8_t ModeConfig::getPowersaveAggressiveScheduleStop() const { return readValue<uint8_t>(CONFIG_MODE_OFSET + MODE_POWERSAVE_AGGRESSIVE_SCHEDULE_STOP); }
 
 void ModeConfig::setDigi(uint8_t digi) { writeValue<uint8_t>(CONFIG_MODE_OFSET + MODE_DIGI_OFFSET, digi); }
 void ModeConfig::setWx(uint8_t wx) { writeValue<uint8_t>(CONFIG_MODE_OFSET + MODE_WX_OFFSET, wx); }
@@ -220,6 +309,9 @@ void ModeConfig::setDigiDelay100msec(uint8_t delay) { writeValue<uint8_t>(CONFIG
 void ModeConfig::setPowersave(uint8_t powersave) { writeValue<uint8_t>(CONFIG_MODE_OFSET + MODE_POWERSAVE_OFFSET, powersave); }
 void ModeConfig::setPowersaveKeepGsm(bool keepGsm) { writeValue<bool>(CONFIG_MODE_OFSET + MODE_POWERSAVE_KEEP_GSM_OFFSET, keepGsm); }
 void ModeConfig::setGsm(bool gsm) { writeValue<bool>(CONFIG_MODE_OFSET + MODE_GSM_OFFSET, gsm); }
+void ModeConfig::setNvmLogger(uint8_t nvmLogger) { writeValue<uint8_t>(CONFIG_MODE_OFSET + MODE_NVM_LOGGER_OFFSET, nvmLogger); }
+void ModeConfig::setPowersaveAggressiveScheduleStart(uint8_t hour) { writeValue<uint8_t>(CONFIG_MODE_OFSET + MODE_POWERSAVE_AGGRESSIVE_SCHEDULE_START, hour); }
+void ModeConfig::setPowersaveAggressiveScheduleStop(uint8_t hour) { writeValue<uint8_t>(CONFIG_MODE_OFSET + MODE_POWERSAVE_AGGRESSIVE_SCHEDULE_STOP, hour); }
 
 // ============================================================================
 // SOURCE Configuration Implementation

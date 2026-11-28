@@ -41,12 +41,14 @@
 #define BASIC_WX_TRANSMIT_PERIOD		0x98		// uint8_t
 #define BASIC_BEACON_TRANSMIT_PERIOD	0x99		// uint8_t
 #define BASIC_WX_DOUBLE_TRANSMIT		0x9A		// uint8_t
-#define BASIC_WX_ENGINNERING_1			0x9B		// uint8_t
+#define BASIC_WX_ENGINEERING_1			0x9B		// uint8_t
 #define BASIC_WX_ENGINEERING_2			0x9C		// uint8_t
-#define BASIC_BATTERY_SCALING_A			0x9D		// uint16_t
-#define BASIC_BATTERY_SCALING_B			0x9F		// uint16_t
-#define BASIC_UDS_DIAG_SEC_ACCESS		0xA1		// uint32_t
-#define BASIC_WX_TRANSMIT_PERIOD_AGGRESSIVE_PSAVE	0xA5	// uint8_t
+#define BASIC_BATTERY_SCALING_A			0x9E		// uint16_t
+#define BASIC_BATTERY_SCALING_B			0xA0		// uint16_t
+#define BASIC_BUTTON_ONE_LEFT			0xA2		// uint8_t
+#define BASIC_BUTTON_TWO_RIGHT			0xA3		// uint8_t
+#define BASIC_UDS_DIAG_SEC_ACCESS		0xA4		// uint32_t
+#define BASIC_WX_TRANSMIT_PERIOD_AGGRESSIVE_PSAVE	0xA8	// uint8_t
 
 #define MODE_DIGI_OFFSET				0x0			// uint8_t
 #define MODE_WX_OFFSET					0x1			// uint8_t

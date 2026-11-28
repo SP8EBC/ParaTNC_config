@@ -126,6 +126,18 @@ void ConfigExporter::exportBasicConfig ()
 		addSetting ("wxTransmitPeriod", basic.getWxTransmitPeriod (), "uint8_t");
 		addSetting ("beaconTransmitPeriod", basic.getBeaconTransmitPeriod (), "uint8_t");
 		addSetting ("wxDoubleTransmit", basic.getWxDoubleTransmit (), "uint8_t");
+		addSetting ("engineering1", basic.getEngineering1 (), "uint8_t");
+		addSetting ("engineering2", basic.getEngineering2 (), "uint8_t");
+		addSetting ("batteryScalingA", basic.getBatteryScalingA (), "uint16_t");
+		addSetting ("batteryScalingB", basic.getBatteryScalingB (), "uint16_t");
+		addSettingButton ("buttonOneLeft", basic.getButtonOneLeft (), "button function");
+		addSettingButton ("buttonTwoRight", basic.getButtonTwoRight (), "button function");
+		// TODO: Currently this is not fully implemented in the controller, but the firmware
+		// expect this to be set to something
+		addSetting ("udsDiagSecurityAccess", 0xDEADBEEFu, "uint32_t");
+		addSetting ("wxTransmitPeriodAggressivePwrsave",
+					basic.getWxTransmitPeriodAggressivePwrsave (),
+					"uint8_t");
 
 		iniContent << "\n";
 	}
@@ -158,6 +170,13 @@ void ConfigExporter::exportModeConfig ()
 		addSettingPowersave ("powersave", mode.getPowersave (), "uint8_t");
 		addSetting ("powersaveKeepGsm", mode.getPowersaveKeepGsm (), "uint8_t");
 		addSetting ("gsm", mode.getGsm (), "uint8_t");
+		addSetting ("nvmLogger", mode.getNvmLogger (), "uint8_t");
+		addSetting ("powersaveAggressiveScheduleStart",
+					mode.getPowersaveAggressiveScheduleStart (),
+					"uint8_t");
+		addSetting ("powersaveAggressiveScheduleStop",
+					mode.getPowersaveAggressiveScheduleStop (),
+					"uint8_t");
 
 		iniContent << "\n";
 	}
@@ -324,6 +343,19 @@ void ConfigExporter::addSetting (const std::string &key, uint16_t value,
 	iniContent << key << " = " << value << "\t\t# " << typeComment << "\n";
 }
 
+void ConfigExporter::addSetting (const std::string &key, uint32_t value,
+								 const std::string &typeComment)
+{
+	// stored as hex, as this is used for bitmasks
+	std::ostringstream oss;
+	oss << "0x" << std::hex << std::uppercase << std::setw (8) << std::setfill ('0') << value;
+	if (verboseLogging) {
+		std::cout << "---- ConfigExporter::addSettings, key: " << key << ", value: " << oss.str ()
+				  << std::endl;
+	}
+	iniContent << key << " = " << oss.str () << "\t\t# " << typeComment << "\n";
+}
+
 void ConfigExporter::addSetting (const std::string &key, float value,
 								 const std::string &typeComment)
 {
@@ -386,6 +418,19 @@ void ConfigExporter::addSettingPowersave (const std::string &key, uint8_t value,
 	iniContent << key << " = " << convertedValue << "\t\t# " << typeComment << "\n";
 	if (verboseLogging) {
 		std::cout << "---- ConfigExporter::addSettingPowersave, key: " << key << ", value: 0x"
+				  << std::hex << (int)value << ", convertedValue: " << std::dec << convertedValue
+				  << std::endl;
+	}
+}
+
+void ConfigExporter::addSettingButton (const std::string &key, BasicConfigButtonFunction value,
+									   const std::string &typeComment)
+{
+	BasicConfigButton button (value);
+	std::string convertedValue = button.toString ();
+	iniContent << key << " = " << convertedValue << "\t\t# " << typeComment << "\n";
+	if (verboseLogging) {
+		std::cout << "---- ConfigExporter::addSettingButton, key: " << key << ", value: 0x"
 				  << std::hex << (int)value << ", convertedValue: " << std::dec << convertedValue
 				  << std::endl;
 	}

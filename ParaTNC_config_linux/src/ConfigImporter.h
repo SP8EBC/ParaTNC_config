@@ -74,6 +74,7 @@ class ConfigImporter {
 	// Type conversion helpers
 	uint8_t parseUint8 (const std::string &value);
 	uint16_t parseUint16 (const std::string &value);
+	uint32_t parseUint32 (const std::string &value);
 	float parseFloat (const std::string &value);
 	bool parseBoolean (const std::string &value);
 	std::string parseString (const std::string &value);
@@ -99,6 +100,16 @@ class ConfigImporter {
 
 	uint8_t rtuSlavesCounter;
 	uint64_t rtuSlaveFlags;
+	
+	/**
+	 * Engineering 1 is a bitmask which is set by few setters, one per flag in it
+	 */
+	uint8_t enginnering1;
+	
+	/**
+	 * Engineering 2 is a bitmask which is set by few setters, one per flag in it
+	 */
+	uint8_t engineering2;
 };
 
 #endif /* CONFIG_IMPORTER_H_ */

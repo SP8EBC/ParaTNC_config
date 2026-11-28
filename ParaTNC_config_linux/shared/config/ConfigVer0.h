@@ -32,6 +32,8 @@ class BasicConfig : public IBasicConfig {
 	std::string readString (size_t offset, size_t maxLength) const;
 	void writeString (size_t offset, size_t maxLength, const std::string &value);
 
+	static BasicConfigButtonFunction toButtonFunction (uint8_t raw);
+
 	template <typename T> T readValue (size_t offset) const
 	{
 		if (offset + sizeof (T) > configData.size ()) {
@@ -49,6 +51,8 @@ class BasicConfig : public IBasicConfig {
 		}
 		std::memcpy (&const_cast<std::vector<uint8_t> &> (configData)[offset], &value, sizeof (T));
 	}
+
+
 
   public:
 	BasicConfig (const std::vector<uint8_t> &data);
@@ -70,6 +74,14 @@ class BasicConfig : public IBasicConfig {
 	virtual uint8_t getWxTransmitPeriod () const;
 	virtual uint8_t getBeaconTransmitPeriod () const;
 	virtual bool getWxDoubleTransmit () const;
+	virtual uint8_t getEngineering1 () const;
+	virtual uint8_t getEngineering2 () const;
+	virtual uint16_t getBatteryScalingA () const;
+	virtual uint16_t getBatteryScalingB () const;
+	virtual BasicConfigButtonFunction getButtonOneLeft () const;
+	virtual BasicConfigButtonFunction getButtonTwoRight () const;
+	virtual uint32_t getUdsDiagSecurityAccess () const;
+	virtual uint8_t getWxTransmitPeriodAggressivePwrsave () const;
 
 	// Encoder methods
 	virtual void setCallsign (const std::string &call);
@@ -85,6 +97,14 @@ class BasicConfig : public IBasicConfig {
 	virtual void setWxTransmitPeriod (uint8_t period);
 	virtual void setBeaconTransmitPeriod (uint8_t period);
 	virtual void setWxDoubleTransmit (bool doubleTransmit);
+	virtual void setEngineering1 (uint8_t engineering);
+	virtual void setEngineering2 (uint8_t engineering);
+	virtual void setBatteryScalingA (uint16_t scaling);
+	virtual void setBatteryScalingB (uint16_t scaling);
+	virtual void setButtonOneLeft (BasicConfigButtonFunction function);
+	virtual void setButtonTwoRight (BasicConfigButtonFunction function);
+	virtual void setUdsDiagSecurityAccess (uint32_t access);
+	virtual void setWxTransmitPeriodAggressivePwrsave (uint8_t period);
 };
 
 // ============================================================================
@@ -133,6 +153,9 @@ class ModeConfig : public IModeConfig {
 	virtual uint8_t getPowersave () const;
 	virtual bool getPowersaveKeepGsm () const;
 	virtual bool getGsm () const;
+	virtual uint8_t getNvmLogger () const;
+	virtual uint8_t getPowersaveAggressiveScheduleStart () const;
+	virtual uint8_t getPowersaveAggressiveScheduleStop () const;
 
 	virtual void setDigi (uint8_t digi);
 	virtual void setWx (uint8_t wx);
@@ -151,6 +174,9 @@ class ModeConfig : public IModeConfig {
 	virtual void setPowersave (uint8_t powersave);
 	virtual void setPowersaveKeepGsm (bool keepGsm);
 	virtual void setGsm (bool gsm);
+	virtual void setNvmLogger (uint8_t nvmLogger);
+	virtual void setPowersaveAggressiveScheduleStart (uint8_t hour);
+	virtual void setPowersaveAggressiveScheduleStop (uint8_t hour);
 };
 
 // ============================================================================
