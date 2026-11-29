@@ -23,11 +23,11 @@ ConfigImporter::ConfigImporter (std::shared_ptr<IConfigurationManager> configMan
 	// flags for engineering1. it is completely optional option, defaults to zero
 	CONFIG_IMPORTE_SET_FLAG (basicFlags, 13);
 	CONFIG_IMPORTE_SET_FLAG (basicFlags, 14);
-		
-	basic.setBatteryScalingA(1010U);
-	basic.setBatteryScalingB(110U);
-	CONFIG_IMPORTE_SET_FLAG (basicFlags, 15);	// battery scaling A
-	CONFIG_IMPORTE_SET_FLAG (basicFlags, 16);	// battery scaling B
+
+	basic.setBatteryScalingA (1010U);
+	basic.setBatteryScalingB (110U);
+	CONFIG_IMPORTE_SET_FLAG (basicFlags, 15); // battery scaling A
+	CONFIG_IMPORTE_SET_FLAG (basicFlags, 16); // battery scaling B
 }
 
 bool ConfigImporter::importFromFile (const std::string &filepath)
@@ -300,6 +300,9 @@ void ConfigImporter::parseBasicConfigSetting (const std::string &key, const std:
 		else {
 			basic.setEngineering1 (e1 & (0xFFu ^ ENGINEERING1_INH_WX_PWR_HNDL));
 		}
+		std::cout << "---- ConfigImporter::parseBasicConfigSetting, ENGINEERING1_INH_WX_PWR_HNDL, "
+				  << "getEngineering1(): 0x" << std::hex << (int)basic.getEngineering1 () << std::dec
+				  << std::endl;
 	}
 	else if (key == "engineering1rs485earlyassert") { // ENGINEERING1_EARLY_TX_ASSERT
 		const uint8_t e1 = basic.getEngineering1 ();
@@ -310,6 +313,9 @@ void ConfigImporter::parseBasicConfigSetting (const std::string &key, const std:
 		else {
 			basic.setEngineering1 (e1 & (0xFFu ^ ENGINEERING1_EARLY_TX_ASSERT));
 		}
+		std::cout << "---- ConfigImporter::parseBasicConfigSetting, ENGINEERING1_EARLY_TX_ASSERT, "
+				  << "getEngineering1(): 0x" << std::hex << (int)basic.getEngineering1 () << std::dec
+				  << std::endl;
 	}
 	else if (key == "engineering1cyclegsmpoweronnocomms") { // ENGINEERING1_PWRCYCLE_GSM_ON_NOCOMM
 		const uint8_t e1 = basic.getEngineering1 ();
@@ -320,26 +326,35 @@ void ConfigImporter::parseBasicConfigSetting (const std::string &key, const std:
 		else {
 			basic.setEngineering1 (e1 & (0xFFu ^ ENGINEERING1_PWRCYCLE_GSM_ON_NOCOMM));
 		}
+		std::cout << "---- ConfigImporter::parseBasicConfigSetting, ENGINEERING1_PWRCYCLE_GSM_ON_NOCOMM, "
+				  << "getEngineering1(): 0x" << std::hex << (int)basic.getEngineering1 () << std::dec
+				  << std::endl;
 	}
 	else if (key == "engineering2rebootafter24h") {
 		const uint8_t e2 = basic.getEngineering2 ();
 		const bool enable = parseBoolean (value);
 		if (enable) {
-			basic.setEngineering1 (e2 | ENGINEERING2_REBOOT_AFTER_24);
+			basic.setEngineering2 (e2 | ENGINEERING2_REBOOT_AFTER_24);
 		}
 		else {
-			basic.setEngineering1 (e2 & (0xFFu ^ ENGINEERING2_REBOOT_AFTER_24));
+			basic.setEngineering2 (e2 & (0xFFu ^ ENGINEERING2_REBOOT_AFTER_24));
 		}
+		std::cout << "---- ConfigImporter::parseBasicConfigSetting, ENGINEERING2_REBOOT_AFTER_24, "
+				  << "getEngineering2(): 0x" << std::hex << (int)basic.getEngineering2 () << std::dec
+				  << std::endl;
 	}
 	else if (key == "engineering2powercycleradiosupply") {
 		const uint8_t e2 = basic.getEngineering2 ();
 		const bool enable = parseBoolean (value);
 		if (enable) {
-			basic.setEngineering1 (e2 | ENGINEERING2_POWER_CYCLE_R);
+			basic.setEngineering2 (e2 | ENGINEERING2_POWER_CYCLE_R);
 		}
 		else {
-			basic.setEngineering1 (e2 & (0xFFu ^ ENGINEERING2_POWER_CYCLE_R));
+			basic.setEngineering2 (e2 & (0xFFu ^ ENGINEERING2_POWER_CYCLE_R));
 		}
+		std::cout << "---- ConfigImporter::parseBasicConfigSetting, ENGINEERING2_POWER_CYCLE_R, "
+				  << "getEngineering2(): 0x" << std::hex << (int)basic.getEngineering2 () << std::dec
+				  << std::endl;
 	}
 	else if (key == "batteryscalinga") {
 		basic.setBatteryScalingA (parseUint16 (value));
