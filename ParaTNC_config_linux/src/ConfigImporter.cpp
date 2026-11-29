@@ -827,7 +827,7 @@ bool ConfigImporter::parseBoolean (const std::string &value)
 	}
 	else if (lowercaseValue == "false" || lowercaseValue == "0" || lowercaseValue == "no" ||
 			 lowercaseValue == "off") {
-		return true;
+		return false;
 	}
 	else {
 		throw std::runtime_error ("Error parsing boolean value from line: " + value);
