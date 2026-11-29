@@ -101,7 +101,7 @@ void ConfigExporter::exportBasicConfig ()
 			const uint8_t we = basic.getWe ();
 
 			if (we == 'w' || we == 'W') {
-				const std::string w = "E";
+				const std::string w = "W";
 				addSetting ("we", w, "uint8_t");
 			}
 			else if (we == 'e' || we == 'E') {
@@ -126,10 +126,8 @@ void ConfigExporter::exportBasicConfig ()
 		addSetting ("wxTransmitPeriod", basic.getWxTransmitPeriod (), "uint8_t");
 		addSetting ("beaconTransmitPeriod", basic.getBeaconTransmitPeriod (), "uint8_t");
 		addSetting ("wxDoubleTransmit", basic.getWxDoubleTransmit (), "uint8_t");
-		addSetting ("engineering1", basic.getEngineering1 (), "uint8_t");
-		addSetting ("engineering2", basic.getEngineering2 (), "uint8_t");
-		addSetting ("batteryScalingA", basic.getBatteryScalingA (), "uint16_t");
-		addSetting ("batteryScalingB", basic.getBatteryScalingB (), "uint16_t");
+		addSetting ("batteryScalingA", basic.getBatteryScalingA (), " !! EXPERT !! ");
+		addSetting ("batteryScalingB", basic.getBatteryScalingB (), " !! EXPERT !! ");
 		addSettingButton ("buttonOneLeft", basic.getButtonOneLeft (), "button function");
 		addSettingButton ("buttonTwoRight", basic.getButtonTwoRight (), "button function");
 		// TODO: Currently this is not fully implemented in the controller, but the firmware
@@ -138,6 +136,25 @@ void ConfigExporter::exportBasicConfig ()
 		addSetting ("wxTransmitPeriodAggressivePwrsave",
 					basic.getWxTransmitPeriodAggressivePwrsave (),
 					"uint8_t");
+
+		const uint8_t en1 = basic.getEngineering1 ();
+		addSetting ("engineering1InhibitWxPowerHandler",
+					(en1 & ENGINEERING1_INH_WX_PWR_HNDL) != 0,
+					" !! EXPERT !! ");
+		addSetting ("engineering1Rs485EarlyAssert",
+					(en1 & ENGINEERING1_EARLY_TX_ASSERT) != 0,
+					" !! EXPERT !! ");
+		addSetting ("engineering1CycleGsmPowerOnNoComms",
+					(en1 & ENGINEERING1_PWRCYCLE_GSM_ON_NOCOMM) != 0,
+					" !! EXPERT !! ");
+
+		const uint8_t en2 = basic.getEngineering2 ();
+		addSetting ("engineering2RebootAfter24h",
+					(en2 & ENGINEERING2_REBOOT_AFTER_24) != 0,
+					" !! EXPERT !! ");
+		addSetting ("engineering2PowerCycleRadioSupply",
+					(en2 & ENGINEERING2_POWER_CYCLE_R) != 0,
+					" !! EXPERT !! ");
 
 		iniContent << "\n";
 	}
@@ -160,7 +177,6 @@ void ConfigExporter::exportModeConfig ()
 		addSetting ("wxMs5611OrBme", mode.getWxMs5611OrBme (), "uint8_t");
 		addSetting ("wxAnemometerConst", mode.getWxAnemometerConst (), "uint8_t");
 		addSetting ("wxDustSensor", mode.getWxDustSensor (), "uint8_t");
-		// addSetting("wxPtSensor", mode.getWxPtSensor(), "uint8_t");
 		addSettingPt ("wxPtSensor", mode.getWxPtSensor (), "PT temperature sensor");
 		addSetting ("victron", mode.getVictron (), "uint8_t");
 		addSetting ("digiViscous", mode.getDigiViscous (), "uint8_t");
@@ -289,7 +305,8 @@ void ConfigExporter::exportGsmConfig ()
 		IGsmConfig &gsm = configManager->getGsmConfig ();
 		addSection ("GsmConfig");
 
-		std::string pin, apn, username, password, apiUrl, stationName, server, passcode;
+		std::string pin, apn, username, password, apiUrl, stationName, server;
+		uint32_t passcode;
 		gsm.getPin (pin);
 		gsm.getApn (apn);
 		gsm.getUsername (username);
@@ -309,7 +326,7 @@ void ConfigExporter::exportGsmConfig ()
 		addSetting ("aprsisEnable", gsm.getAprsisEnable (), "uint8_t");
 		addSetting ("aprsisServer", server, "std::string");
 		addSetting ("aprsisPort", gsm.getAprsisPort (), "uint16_t");
-		addSetting ("aprsisPpasscode", passcode, "std::string");
+		addSetting ("aprsisPasscode", passcode, "000000 - 999999");
 
 		iniContent << "\n";
 	}
@@ -319,9 +336,7 @@ void ConfigExporter::exportGsmConfig ()
 }
 
 void ConfigExporter::addSection (const std::string &sectionName)
-{
-	iniContent << "[" << sectionName << "]\n";
-}
+{ iniContent << "[" << sectionName << "]\n"; }
 
 void ConfigExporter::addSetting (const std::string &key, uint8_t value,
 								 const std::string &typeComment)

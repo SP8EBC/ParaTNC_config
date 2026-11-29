@@ -484,8 +484,8 @@ uint8_t GsmConfig::getAprsisEnable() const { return readValue<uint8_t>(CONFIG_GS
 void GsmConfig::getAprsisServer(std::string& server) const { server = readString(CONFIG_GSM_OFFSET + GSM_APRSIS_SERVER_OFFSET, GSM_APRSIS_SERVER_LN); }
 std::string GsmConfig::getAprsisServer() const { return readString(CONFIG_GSM_OFFSET + GSM_APRSIS_SERVER_OFFSET, GSM_APRSIS_SERVER_LN); }
 uint16_t GsmConfig::getAprsisPort() const { return readValue<uint16_t>(CONFIG_GSM_OFFSET + GSM_APRSIS_PORT_OFFSET); }
-void GsmConfig::getAprsisPpasscode(std::string& passcode) const { passcode = readString(CONFIG_GSM_OFFSET + GSM_APRSIS_PASSCODE_OFFSET, 8); }
-std::string GsmConfig::getAprsisPpasscode() const { return readString(CONFIG_GSM_OFFSET + GSM_APRSIS_PASSCODE_OFFSET, 8); }
+void GsmConfig::getAprsisPpasscode(uint32_t& passcode) const { passcode = readValue<uint32_t>(CONFIG_GSM_OFFSET + GSM_APRSIS_PASSCODE_OFFSET); }
+uint32_t GsmConfig::getAprsisPpasscode() const { return readValue<uint32_t>(CONFIG_GSM_OFFSET + GSM_APRSIS_PASSCODE_OFFSET); }
 
 void GsmConfig::setPin(const std::string& pin) { writeString(CONFIG_GSM_OFFSET + GSM_PIN_OFFSET, GSM_PIN_LENGHT, pin); }
 void GsmConfig::setApn(const std::string& apn) { writeString(CONFIG_GSM_OFFSET + GSM_APN_OFFSET, GSM_APN_LENGHT, apn); }
@@ -497,7 +497,7 @@ void GsmConfig::setApiStationName(const std::string& stationName) { writeString(
 void GsmConfig::setAprsisEnable(uint8_t aprsisEnable) { writeValue<uint8_t>(CONFIG_GSM_OFFSET + GSM_APRSIS_ENABLE, aprsisEnable); }
 void GsmConfig::setAprsisServer(const std::string& server) { writeString(CONFIG_GSM_OFFSET + GSM_APRSIS_SERVER_OFFSET, GSM_APRSIS_SERVER_LN, server); }
 void GsmConfig::setAprsisPort(uint16_t port) { writeValue<uint16_t>(CONFIG_GSM_OFFSET + GSM_APRSIS_PORT_OFFSET, port); }
-void GsmConfig::setAprsisPpasscode(const std::string& passcode) { writeString(CONFIG_GSM_OFFSET + GSM_APRSIS_PASSCODE_OFFSET, 8, passcode); }
+void GsmConfig::setAprsisPpasscode(const uint32_t passcode) { writeValue<uint32_t>(CONFIG_GSM_OFFSET + GSM_APRSIS_PASSCODE_OFFSET, passcode); }
 // clang-format on
 
 // ============================================================================
@@ -590,6 +590,13 @@ void ConfigurationManager::print (PrintVerbosity verbosity)
 				  << (int)getBasicConfig ().getBeaconTransmitPeriod () << " mins" << std::endl;
 		std::cout << "C = digipeater delay: " << getModeConfig ().getDigiDelay100msec () * 100
 				  << " ms" << std::endl;
+		std::cout << "C = engineering1 : 0x" << std::hex << getBasicConfig ().getEngineering1 ()
+				  << std::endl;
+		std::cout << "C = engineering2 : 0x" << std::hex << getBasicConfig ().getEngineering2 ()
+				  << std::endl;
+		std::cout << "C = Scaling coefficients for battery voltage measurement, A: " << std::dec
+				  << getBasicConfig ().getBatteryScalingA ()
+				  << ", B: " << getBasicConfig ().getBatteryScalingB () << std::endl;
 	}
 	std::cout << "====================================" << std::endl;
 }

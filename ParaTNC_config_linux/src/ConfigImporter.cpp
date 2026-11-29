@@ -15,6 +15,19 @@ ConfigImporter::ConfigImporter (std::shared_ptr<IConfigurationManager> configMan
 	  sourceFlags (0), umbFlags (0), rtuFlags (0), gsmFlags (0), rtuSlavesCounter (0),
 	  rtuSlaveFlags (0)
 {
+	IBasicConfig &basic = configManager->getBasicConfig ();
+
+	basic.setEngineering1 (0u);
+	basic.setEngineering2 (0u);
+
+	// flags for engineering1. it is completely optional option, defaults to zero
+	CONFIG_IMPORTE_SET_FLAG (basicFlags, 13);
+	CONFIG_IMPORTE_SET_FLAG (basicFlags, 14);
+		
+	basic.setBatteryScalingA(1010U);
+	basic.setBatteryScalingB(110U);
+	CONFIG_IMPORTE_SET_FLAG (basicFlags, 15);	// battery scaling A
+	CONFIG_IMPORTE_SET_FLAG (basicFlags, 16);	// battery scaling B
 }
 
 bool ConfigImporter::importFromFile (const std::string &filepath)
@@ -278,20 +291,60 @@ void ConfigImporter::parseBasicConfigSetting (const std::string &key, const std:
 		CONFIG_IMPORTE_SET_FLAG (basicFlags, 12);
 		basic.setWxDoubleTransmit (parseUint8 (value));
 	}
-	else if (key == "engineering1") {
-		CONFIG_IMPORTE_SET_FLAG (basicFlags, 13);
-		basic.setEngineering1 (parseUint8 (value));
+	else if (key == "engineering1inhibitwxpowerhandler") { // ENGINEERING1_INH_WX_PWR_HNDL
+		const uint8_t e1 = basic.getEngineering1 ();
+		const bool enable = parseBoolean (value);
+		if (enable) {
+			basic.setEngineering1 (e1 | ENGINEERING1_INH_WX_PWR_HNDL);
+		}
+		else {
+			basic.setEngineering1 (e1 & (0xFFu ^ ENGINEERING1_INH_WX_PWR_HNDL));
+		}
 	}
-	else if (key == "engineering2") {
-		CONFIG_IMPORTE_SET_FLAG (basicFlags, 14);
-		basic.setEngineering2 (parseUint8 (value));
+	else if (key == "engineering1rs485earlyassert") { // ENGINEERING1_EARLY_TX_ASSERT
+		const uint8_t e1 = basic.getEngineering1 ();
+		const bool enable = parseBoolean (value);
+		if (enable) {
+			basic.setEngineering1 (e1 | ENGINEERING1_EARLY_TX_ASSERT);
+		}
+		else {
+			basic.setEngineering1 (e1 & (0xFFu ^ ENGINEERING1_EARLY_TX_ASSERT));
+		}
+	}
+	else if (key == "engineering1cyclegsmpoweronnocomms") { // ENGINEERING1_PWRCYCLE_GSM_ON_NOCOMM
+		const uint8_t e1 = basic.getEngineering1 ();
+		const bool enable = parseBoolean (value);
+		if (enable) {
+			basic.setEngineering1 (e1 | ENGINEERING1_PWRCYCLE_GSM_ON_NOCOMM);
+		}
+		else {
+			basic.setEngineering1 (e1 & (0xFFu ^ ENGINEERING1_PWRCYCLE_GSM_ON_NOCOMM));
+		}
+	}
+	else if (key == "engineering2rebootafter24h") {
+		const uint8_t e2 = basic.getEngineering2 ();
+		const bool enable = parseBoolean (value);
+		if (enable) {
+			basic.setEngineering1 (e2 | ENGINEERING2_REBOOT_AFTER_24);
+		}
+		else {
+			basic.setEngineering1 (e2 & (0xFFu ^ ENGINEERING2_REBOOT_AFTER_24));
+		}
+	}
+	else if (key == "engineering2powercycleradiosupply") {
+		const uint8_t e2 = basic.getEngineering2 ();
+		const bool enable = parseBoolean (value);
+		if (enable) {
+			basic.setEngineering1 (e2 | ENGINEERING2_POWER_CYCLE_R);
+		}
+		else {
+			basic.setEngineering1 (e2 & (0xFFu ^ ENGINEERING2_POWER_CYCLE_R));
+		}
 	}
 	else if (key == "batteryscalinga") {
-		CONFIG_IMPORTE_SET_FLAG (basicFlags, 15);
 		basic.setBatteryScalingA (parseUint16 (value));
 	}
 	else if (key == "batteryscalingb") {
-		CONFIG_IMPORTE_SET_FLAG (basicFlags, 16);
 		basic.setBatteryScalingB (parseUint16 (value));
 	}
 	else if (key == "buttononeleft") {
@@ -308,11 +361,11 @@ void ConfigImporter::parseBasicConfigSetting (const std::string &key, const std:
 		CONFIG_IMPORTE_SET_FLAG (basicFlags, 20);
 		basic.setWxTransmitPeriodAggressivePwrsave (parseUint8 (value));
 	}
-	//else if (key == "udsdiagsecurityaccess") {
-		// TODO: Currently this is not fully implemented in the controller, but the firmware
-		// expect this to be set to something
-		CONFIG_IMPORTE_SET_FLAG (basicFlags, 19);
-		basic.setUdsDiagSecurityAccess (0xDEADBEEFu);
+	// else if (key == "udsdiagsecurityaccess") {
+	//  TODO: Currently this is not fully implemented in the controller, but the firmware
+	//  expect this to be set to something
+	CONFIG_IMPORTE_SET_FLAG (basicFlags, 19);
+	basic.setUdsDiagSecurityAccess (0xDEADBEEFu);
 	//}
 }
 
@@ -672,7 +725,7 @@ void ConfigImporter::parseGsmConfigSetting (const std::string &key, const std::s
 	}
 	else if (key == "aprsipasscode") {
 		CONFIG_IMPORTE_SET_FLAG (gsmFlags, 10);
-		gsm.setAprsisPpasscode (parseString (value));
+		gsm.setAprsisPpasscode (parseUint32 (value));
 	}
 }
 

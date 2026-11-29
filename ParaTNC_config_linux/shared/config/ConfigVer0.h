@@ -369,8 +369,8 @@ class GsmConfig : public IGsmConfig {
 	virtual void getAprsisServer (std::string &server) const;
 	virtual std::string getAprsisServer () const;
 	virtual uint16_t getAprsisPort () const;
-	virtual void getAprsisPpasscode (std::string &passcode) const;
-	virtual std::string getAprsisPpasscode () const;
+	virtual void getAprsisPpasscode (uint32_t &passcode) const;
+	virtual uint32_t getAprsisPpasscode () const;
 
 	virtual void setPin (const std::string &pin);
 	virtual void setApn (const std::string &apn);
@@ -382,7 +382,7 @@ class GsmConfig : public IGsmConfig {
 	virtual void setAprsisEnable (uint8_t aprsisEnable);
 	virtual void setAprsisServer (const std::string &server);
 	virtual void setAprsisPort (uint16_t port);
-	virtual void setAprsisPpasscode (const std::string &passcode);
+	virtual void setAprsisPpasscode (const uint32_t passcode);
 };
 
 // ============================================================================

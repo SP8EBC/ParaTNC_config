@@ -10,3 +10,5 @@ remote-stdout.txt
 console-out.txt
 *.conf
 *.conf.bin
+
+temp/

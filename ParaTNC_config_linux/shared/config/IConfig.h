@@ -255,8 +255,8 @@ public:
     virtual void getAprsisServer(std::string& server) const = 0;
     virtual std::string getAprsisServer() const = 0;
     virtual uint16_t getAprsisPort() const = 0;
-    virtual void getAprsisPpasscode(std::string& passcode) const = 0;
-    virtual std::string getAprsisPpasscode() const = 0;
+    virtual void getAprsisPpasscode(uint32_t& passcode) const = 0;
+    virtual uint32_t getAprsisPpasscode() const = 0;
 
     virtual void setPin(const std::string& pin) = 0;
     virtual void setApn(const std::string& apn) = 0;
@@ -268,7 +268,7 @@ public:
     virtual void setAprsisEnable(uint8_t aprsisEnable) = 0;
     virtual void setAprsisServer(const std::string& server) = 0;
     virtual void setAprsisPort(uint16_t port) = 0;
-    virtual void setAprsisPpasscode(const std::string& passcode) = 0;
+    virtual void setAprsisPpasscode(const uint32_t passcode) = 0;
 };
 
 // ============================================================================
