@@ -210,16 +210,16 @@ void ConfigExporter::exportSourceConfig ()
 		addSettingSource ("temperature",
 						  SourceConfigForWhat::Temperature,
 						  source.getTemperature (),
-						  "uint8_t");
+						  " INTERNAL or PT1000 or MODBUS or UMB or DAVIS_SERIAL_LOGGER");
 		addSettingSource ("pressure",
 						  SourceConfigForWhat::Pressure,
 						  source.getPressure (),
-						  "uint8_t");
+						  " INTERNAL or MODBUS or UMB or DAVIS_SERIAL_LOGGER");
 		addSettingSource ("humidity",
 						  SourceConfigForWhat::Humidity,
 						  source.getHumidity (),
-						  "uint8_t");
-		addSettingSource ("wind", SourceConfigForWhat::Wind, source.getWind (), "uint8_t");
+						  " INTERNAL or MODBUS or UMB or DAVIS_SERIAL_LOGGER");
+		addSettingSource ("wind", SourceConfigForWhat::Wind, source.getWind (), " INTERNAL or MODBUS od MODBUS_FULL or UMB");
 
 		iniContent << "\n";
 	}

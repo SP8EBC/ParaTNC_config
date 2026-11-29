@@ -590,9 +590,9 @@ void ConfigurationManager::print (PrintVerbosity verbosity)
 				  << (int)getBasicConfig ().getBeaconTransmitPeriod () << " mins" << std::endl;
 		std::cout << "C = digipeater delay: " << getModeConfig ().getDigiDelay100msec () * 100
 				  << " ms" << std::endl;
-		std::cout << "C = engineering1 : 0x" << std::hex << getBasicConfig ().getEngineering1 ()
+		std::cout << "C = engineering1 : 0x" << std::hex << (int)getBasicConfig ().getEngineering1 ()
 				  << std::endl;
-		std::cout << "C = engineering2 : 0x" << std::hex << getBasicConfig ().getEngineering2 ()
+		std::cout << "C = engineering2 : 0x" << std::hex << (int)getBasicConfig ().getEngineering2 ()
 				  << std::endl;
 		std::cout << "C = Scaling coefficients for battery voltage measurement, A: " << std::dec
 				  << getBasicConfig ().getBatteryScalingA ()
