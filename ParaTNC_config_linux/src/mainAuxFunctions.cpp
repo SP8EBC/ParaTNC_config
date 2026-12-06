@@ -111,7 +111,7 @@ std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetVersionAndId &_srv
 		// create configuration manager from received data. CRC validation is done inside
 		// srvRunningConfig
 		std::shared_ptr<IConfigurationManager> configurationManager =
-			std::make_shared<ConfigurationManager> (_srvRunningConfig.getConfigurationData (),
+			std::make_shared<Ver0::ConfigurationManager> (_srvRunningConfig.getConfigurationData (),
 													sw_version);
 
 		return configurationManager;
@@ -176,7 +176,7 @@ main_writeConfig (std::shared_ptr<IConfigurationManager> _configManager,
 				  Serial &_s, pthread_mutex_t &_lock, sem_t &_cond1)
 {
 	if (!_configManager) {
-		_configManager = std::make_shared<ConfigurationManager> ();
+		_configManager = std::make_shared<Ver0::ConfigurationManager> ();
 	}
 	ConfigImporter configImporter (_configManager);
 	const bool importResult = configImporter.importFromFile (_batchConfig.configFileToWrite);

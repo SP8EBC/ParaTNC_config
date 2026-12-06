@@ -15,6 +15,23 @@
 #include <stdexcept>
 
 // ============================================================================
+// Function assigned to a hardware button, values taken from embedded SW
+// (BUTTON_FUNCTION_xxx in config_data.h). Any other value is treated by the
+// firmware as disabled, 0 is what default configuration uses for that.
+// ============================================================================
+enum class BasicConfigButtonFunction : uint8_t {
+	DISABLED = 0U,
+	SEND_WX = 1U,
+	SEND_WX_INET = 2U,
+	SEND_BEACON = 3U,
+	UART_KISS = 4U,
+	UART_LOG = 5U,
+	RESET_GSM_GPRS = 6U,
+	RECONNECT_APRSIS = 7U,
+	SIMULATE_APRSIS_TIMEOUT = 8U
+};
+
+// ============================================================================
 // BASIC Configuration Decoder/Encoder
 // ============================================================================
 class IBasicConfig {
@@ -38,6 +55,14 @@ public:
     virtual uint8_t getWxTransmitPeriod() const = 0;
     virtual uint8_t getBeaconTransmitPeriod() const = 0;
     virtual bool getWxDoubleTransmit() const = 0;
+    virtual uint8_t getEngineering1() const = 0;
+    virtual uint8_t getEngineering2() const = 0;
+    virtual uint16_t getBatteryScalingA() const = 0;
+    virtual uint16_t getBatteryScalingB() const = 0;
+    virtual BasicConfigButtonFunction getButtonOneLeft() const = 0;
+    virtual BasicConfigButtonFunction getButtonTwoRight() const = 0;
+    virtual uint32_t getUdsDiagSecurityAccess() const = 0;
+    virtual uint8_t getWxTransmitPeriodAggressivePwrsave() const = 0;
 
     // Encoder methods
     virtual void setCallsign(const std::string& call) = 0;
@@ -53,6 +78,14 @@ public:
     virtual void setWxTransmitPeriod(uint8_t period) = 0;
     virtual void setBeaconTransmitPeriod(uint8_t period) = 0;
     virtual void setWxDoubleTransmit(bool doubleTransmit) = 0;
+    virtual void setEngineering1(uint8_t engineering) = 0;
+    virtual void setEngineering2(uint8_t engineering) = 0;
+    virtual void setBatteryScalingA(uint16_t scaling) = 0;
+    virtual void setBatteryScalingB(uint16_t scaling) = 0;
+    virtual void setButtonOneLeft(BasicConfigButtonFunction function) = 0;
+    virtual void setButtonTwoRight(BasicConfigButtonFunction function) = 0;
+    virtual void setUdsDiagSecurityAccess(uint32_t access) = 0;
+    virtual void setWxTransmitPeriodAggressivePwrsave(uint8_t period) = 0;
 };
 
 // ============================================================================
@@ -79,6 +112,9 @@ public:
     virtual uint8_t getPowersave() const = 0;
     virtual bool getPowersaveKeepGsm() const = 0;
     virtual bool getGsm() const = 0;
+    virtual uint8_t getNvmLogger() const = 0;
+    virtual uint8_t getPowersaveAggressiveScheduleStart() const = 0;
+    virtual uint8_t getPowersaveAggressiveScheduleStop() const = 0;
 
     virtual void setDigi(uint8_t digi) = 0;
     virtual void setWx(uint8_t wx) = 0;
@@ -97,6 +133,9 @@ public:
     virtual void setPowersave(uint8_t powersave) = 0;
     virtual void setPowersaveKeepGsm(bool keepGsm) = 0;
     virtual void setGsm(bool gsm) = 0;
+    virtual void setNvmLogger(uint8_t nvmLogger) = 0;
+    virtual void setPowersaveAggressiveScheduleStart(uint8_t hour) = 0;
+    virtual void setPowersaveAggressiveScheduleStop(uint8_t hour) = 0;
 };
 
 // ============================================================================
@@ -216,8 +255,8 @@ public:
     virtual void getAprsisServer(std::string& server) const = 0;
     virtual std::string getAprsisServer() const = 0;
     virtual uint16_t getAprsisPort() const = 0;
-    virtual void getAprsisPpasscode(std::string& passcode) const = 0;
-    virtual std::string getAprsisPpasscode() const = 0;
+    virtual void getAprsisPpasscode(uint32_t& passcode) const = 0;
+    virtual uint32_t getAprsisPpasscode() const = 0;
 
     virtual void setPin(const std::string& pin) = 0;
     virtual void setApn(const std::string& apn) = 0;
@@ -229,7 +268,7 @@ public:
     virtual void setAprsisEnable(uint8_t aprsisEnable) = 0;
     virtual void setAprsisServer(const std::string& server) = 0;
     virtual void setAprsisPort(uint16_t port) = 0;
-    virtual void setAprsisPpasscode(const std::string& passcode) = 0;
+    virtual void setAprsisPpasscode(const uint32_t passcode) = 0;
 };
 
 // ============================================================================

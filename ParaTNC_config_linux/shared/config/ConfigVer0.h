@@ -20,6 +20,8 @@
 #include "ConfigVer0_specific.h"
 #include "IConfig.h"
 
+namespace Ver0 {
+
 // ============================================================================
 // BASIC Configuration Decoder/Encoder
 // ============================================================================
@@ -425,4 +427,7 @@ class ConfigurationManager : public IConfigurationManager {
 
 	virtual void print (PrintVerbosity verbosity);
 };
+
+} // namespace Ver0
+
 #endif /* SHARED_CONFIG_CONFIGVER0_H_ */

@@ -32,6 +32,7 @@ SrvGetVersionAndId::SrvGetVersionAndId() {
 	syncEvent = OpenEvent(EVENT_ALL_ACCESS, false, L"ServiceSyncEv");
 #else
 	conditionVariable = 0;
+	protocolVersion = 0;
 #endif
 	s = 0;
 }

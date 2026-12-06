@@ -439,7 +439,7 @@ int main (int argc, char *argv[])
 		std::string apiName;
 
 		configManager =
-			std::make_shared<ConfigurationManager> (srvRunningConfig.getConfigurationData (),
+			std::make_shared<Ver0::ConfigurationManager> (srvRunningConfig.getConfigurationData (),
 													sw_version);
 
 		IBasicConfig &basic = configManager->getBasicConfig ();
