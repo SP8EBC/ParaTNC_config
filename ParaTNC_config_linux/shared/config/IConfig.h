@@ -63,6 +63,9 @@ public:
     virtual BasicConfigButtonFunction getButtonTwoRight() const = 0;
     virtual uint32_t getUdsDiagSecurityAccess() const = 0;
     virtual uint8_t getWxTransmitPeriodAggressivePwrsave() const = 0;
+    virtual float getFanetLongitude() const = 0;
+    virtual float getFanetLatitude() const = 0;
+    virtual uint16_t getFanetId() const = 0;
 
     // Encoder methods
     virtual void setCallsign(const std::string& call) = 0;
@@ -86,6 +89,9 @@ public:
     virtual void setButtonTwoRight(BasicConfigButtonFunction function) = 0;
     virtual void setUdsDiagSecurityAccess(uint32_t access) = 0;
     virtual void setWxTransmitPeriodAggressivePwrsave(uint8_t period) = 0;
+    virtual void setFanetLongitude(float lon) = 0;
+    virtual void setFanetLatitude(float lat) = 0;
+    virtual void setFanetId(uint16_t id) = 0;
 };
 
 // ============================================================================
@@ -115,6 +121,8 @@ public:
     virtual uint8_t getNvmLogger() const = 0;
     virtual uint8_t getPowersaveAggressiveScheduleStart() const = 0;
     virtual uint8_t getPowersaveAggressiveScheduleStop() const = 0;
+    virtual uint8_t getFanetTransmit() const = 0;
+    virtual uint8_t getFanetReceive() const = 0;
 
     virtual void setDigi(uint8_t digi) = 0;
     virtual void setWx(uint8_t wx) = 0;
@@ -136,6 +144,8 @@ public:
     virtual void setNvmLogger(uint8_t nvmLogger) = 0;
     virtual void setPowersaveAggressiveScheduleStart(uint8_t hour) = 0;
     virtual void setPowersaveAggressiveScheduleStop(uint8_t hour) = 0;
+    virtual void setFanetTransmit(uint8_t txConfig) = 0;
+    virtual void setFanetReceive(uint8_t rxConfig) = 0;
 };
 
 // ============================================================================

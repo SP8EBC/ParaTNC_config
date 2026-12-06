@@ -84,6 +84,9 @@ class BasicConfig : public IBasicConfig {
 	virtual BasicConfigButtonFunction getButtonTwoRight () const;
 	virtual uint32_t getUdsDiagSecurityAccess () const;
 	virtual uint8_t getWxTransmitPeriodAggressivePwrsave () const;
+	virtual float getFanetLongitude () const;
+	virtual float getFanetLatitude () const;
+	virtual uint16_t getFanetId () const;
 
 	// Encoder methods
 	virtual void setCallsign (const std::string &call);
@@ -107,6 +110,9 @@ class BasicConfig : public IBasicConfig {
 	virtual void setButtonTwoRight (BasicConfigButtonFunction function);
 	virtual void setUdsDiagSecurityAccess (uint32_t access);
 	virtual void setWxTransmitPeriodAggressivePwrsave (uint8_t period);
+	virtual void setFanetLongitude (float lon);
+	virtual void setFanetLatitude (float lat);
+	virtual void setFanetId (uint16_t id);
 };
 
 // ============================================================================
@@ -158,6 +164,8 @@ class ModeConfig : public IModeConfig {
 	virtual uint8_t getNvmLogger () const;
 	virtual uint8_t getPowersaveAggressiveScheduleStart () const;
 	virtual uint8_t getPowersaveAggressiveScheduleStop () const;
+	virtual uint8_t getFanetTransmit () const;
+	virtual uint8_t getFanetReceive () const;
 
 	virtual void setDigi (uint8_t digi);
 	virtual void setWx (uint8_t wx);
@@ -179,6 +187,8 @@ class ModeConfig : public IModeConfig {
 	virtual void setNvmLogger (uint8_t nvmLogger);
 	virtual void setPowersaveAggressiveScheduleStart (uint8_t hour);
 	virtual void setPowersaveAggressiveScheduleStop (uint8_t hour);
+	virtual void setFanetTransmit (uint8_t txConfig);
+	virtual void setFanetReceive (uint8_t rxConfig);
 };
 
 // ============================================================================

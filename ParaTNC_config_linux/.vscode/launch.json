@@ -9,7 +9,7 @@
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/Debug/ParaTNC_config",
-            "args": ["--routine-rtc"],
+            "args": ["--decode-json-only", "-e"],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
             "environment": [],

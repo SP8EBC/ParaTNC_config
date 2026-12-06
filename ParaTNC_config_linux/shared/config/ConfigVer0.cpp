@@ -269,6 +269,33 @@ void BasicConfig::setWxTransmitPeriodAggressivePwrsave(uint8_t period) {
     writeValue<uint8_t>(VER0_CONFIG_BASIC_OFFSET + VER0_BASIC_WX_TRANSMIT_PERIOD_AGGRESSIVE_PSAVE, period);
 }
 
+float BasicConfig::getFanetLongitude() const {
+	throw std::invalid_argument("Not available in Pre-FB00 software");
+    return 0.0f;
+}
+
+float BasicConfig::getFanetLatitude() const {
+	throw std::invalid_argument("Not available in Pre-FB00 software");
+    return 0.0f;
+}
+
+uint16_t BasicConfig::getFanetId() const {
+	throw std::invalid_argument("Not available in Pre-FB00 software");
+    return 0;
+}
+
+void BasicConfig::setFanetLongitude(float lon) {
+	throw std::invalid_argument("Not available in Pre-FB00 software");
+}
+
+void BasicConfig::setFanetLatitude(float lat) {
+	throw std::invalid_argument("Not available in Pre-FB00 software");
+}
+
+void BasicConfig::setFanetId(uint16_t id) {
+	throw std::invalid_argument("Not available in Pre-FB00 software");
+}
+
 // ============================================================================
 // MODE Configuration Implementation
 // ============================================================================
@@ -314,6 +341,24 @@ void ModeConfig::setGsm(bool gsm) { writeValue<bool>(VER0_CONFIG_MODE_OFSET + VE
 void ModeConfig::setNvmLogger(uint8_t nvmLogger) { writeValue<uint8_t>(VER0_CONFIG_MODE_OFSET + VER0_MODE_NVM_LOGGER_OFFSET, nvmLogger); }
 void ModeConfig::setPowersaveAggressiveScheduleStart(uint8_t hour) { writeValue<uint8_t>(VER0_CONFIG_MODE_OFSET + VER0_MODE_POWERSAVE_AGGRESSIVE_SCHEDULE_START, hour); }
 void ModeConfig::setPowersaveAggressiveScheduleStop(uint8_t hour) { writeValue<uint8_t>(VER0_CONFIG_MODE_OFSET + VER0_MODE_POWERSAVE_AGGRESSIVE_SCHEDULE_STOP, hour); }
+
+uint8_t ModeConfig::getFanetTransmit() const {
+	throw std::invalid_argument("Not available in Pre-FB00 software");
+    return 0;
+}
+
+uint8_t ModeConfig::getFanetReceive() const {
+	throw std::invalid_argument("Not available in Pre-FB00 software");
+    return 0;
+}
+
+void ModeConfig::setFanetTransmit(uint8_t txConfig) {
+	throw std::invalid_argument("Not available in Pre-FB00 software");
+}
+
+void ModeConfig::setFanetReceive(uint8_t rxConfig) {
+	throw std::invalid_argument("Not available in Pre-FB00 software");
+}
 
 // ============================================================================
 // SOURCE Configuration Implementation

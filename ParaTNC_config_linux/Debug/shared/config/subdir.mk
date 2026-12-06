@@ -6,18 +6,21 @@
 CPP_SRCS += \
 ../shared/config/ConfigVer0.cpp \
 ../shared/config/ConfigVer0_test.cpp \
+../shared/config/ConfigVer1.cpp \
 ../shared/config/IConfig.cpp \
 ../shared/config/ValidateVer0.cpp 
 
 CPP_DEPS += \
 ./shared/config/ConfigVer0.d \
 ./shared/config/ConfigVer0_test.d \
+./shared/config/ConfigVer1.d \
 ./shared/config/IConfig.d \
 ./shared/config/ValidateVer0.d 
 
 OBJS += \
 ./shared/config/ConfigVer0.o \
 ./shared/config/ConfigVer0_test.o \
+./shared/config/ConfigVer1.o \
 ./shared/config/IConfig.o \
 ./shared/config/ValidateVer0.o 
 
@@ -34,7 +37,7 @@ shared/config/%.o: ../shared/config/%.cpp shared/config/subdir.mk
 clean: clean-shared-2f-config
 
 clean-shared-2f-config:
-	-$(RM) ./shared/config/ConfigVer0.d ./shared/config/ConfigVer0.o ./shared/config/ConfigVer0_test.d ./shared/config/ConfigVer0_test.o ./shared/config/IConfig.d ./shared/config/IConfig.o ./shared/config/ValidateVer0.d ./shared/config/ValidateVer0.o
+	-$(RM) ./shared/config/ConfigVer0.d ./shared/config/ConfigVer0.o ./shared/config/ConfigVer0_test.d ./shared/config/ConfigVer0_test.o ./shared/config/ConfigVer1.d ./shared/config/ConfigVer1.o ./shared/config/IConfig.d ./shared/config/IConfig.o ./shared/config/ValidateVer0.d ./shared/config/ValidateVer0.o
 
 .PHONY: clean-shared-2f-config
 
