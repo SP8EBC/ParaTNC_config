@@ -10,6 +10,7 @@
 
 #include "../shared/services/SrvEraseStartupConfig.h"
 #include "../shared/services/SrvGetRunningConfig.h"
+#include "../shared/services/SrvGetVersionAndId.h"
 #include "../shared/services/SrvReadDid.h"
 #include "../shared/services/SrvSendStartupConfig.h"
 
@@ -38,12 +39,22 @@ size_t main_make_filename_prefix (const std::string &callsign, const std::string
 								  std::string &out);
 
 /**
+ *
+ * @param srvGetVersion reference to instance of a service
+ * @param lock reference to a mutex which guards against concurrent access to condition variable
+ * @param cond1 reference to a semaphore, which block caller until the did is read
+ * @return
+ */
+std::string main_getVersion (SrvGetVersionAndId &srvGetVersion, pthread_mutex_t &lock,
+							 sem_t &cond1);
+
+/**
  * Reads a did from connected controller
  * @param did numer to read from range 0x0000u to 0xFFFFu
  * @param _srvReadDid reference to an instance of ReadDID service handler
  * @param _s reference to serial port wrapper
- * @param _lock reference to a mutex which guards against concurrent access to condition variable 
- * @param _cond1 reference to a condition variable, which block caller until the did is read 
+ * @param _lock reference to a mutex which guards against concurrent access to condition variable
+ * @param _cond1 reference to a semaphore, which block caller until the did is read
  */
 void main_readDid (const int did, SrvReadDid &_srvReadDid, Serial &_s, pthread_mutex_t &_lock,
 				   sem_t &_cond1, bool _printReponse);
@@ -56,7 +67,8 @@ void main_readDid (const int did, SrvReadDid &_srvReadDid, Serial &_s, pthread_m
  * @param _cond1
  * @return
  */
-std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetRunningConfig &_srvRunningConfig,
+std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetVersionAndId &_srvGetVersion,
+														SrvGetRunningConfig &_srvRunningConfig,
 														Serial &_s, pthread_mutex_t &_lock,
 														sem_t &_cond1);
 
@@ -69,7 +81,8 @@ std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetRunningConfig &_sr
  * @param _fileNamePrefix
  * @return
  */
-std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetRunningConfig &_srvRunningConfig,
+std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetVersionAndId &_srvGetVersion,
+														SrvGetRunningConfig &_srvRunningConfig,
 														Serial &_s, pthread_mutex_t &_lock,
 														sem_t &_cond1, std::string _fileNamePrefix);
 
@@ -86,7 +99,8 @@ std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetRunningConfig &_sr
  * @return
  */
 std::shared_ptr<IConfigurationManager>
-main_writeConfig (std::shared_ptr<IConfigurationManager> _configManager, SrvReadDid &_srvReadDid,
+main_writeConfig (std::shared_ptr<IConfigurationManager> _configManager,
+				  SrvGetVersionAndId &_srvGetVersion, SrvReadDid &_srvReadDid,
 				  SrvEraseStartupConfig &_srvEraseConfig,
 				  SrvSendStartupConfig &_srvSendStartupConfig, BatchConfig &_batchConfig,
 				  Serial &_s, pthread_mutex_t &_lock, sem_t &_cond1);
@@ -103,7 +117,8 @@ main_writeConfig (std::shared_ptr<IConfigurationManager> _configManager, SrvRead
  * @return
  */
 void main_amendConfig (std::shared_ptr<IConfigurationManager> _configManager,
-					   SrvReadDid &_srvReadDid, SrvEraseStartupConfig &_srvEraseConfig,
+					   SrvGetVersionAndId &_srvGetVersion, SrvReadDid &_srvReadDid,
+					   SrvEraseStartupConfig &_srvEraseConfig,
 					   SrvSendStartupConfig &_srvSendStartupConfig, Serial &_s,
 					   pthread_mutex_t &_lock, sem_t &_cond1);
 
@@ -117,6 +132,6 @@ void main_amendConfig (std::shared_ptr<IConfigurationManager> _configManager,
  */
 void main_parse_commandline_args (int argc, char *argv[], BatchConfig *batchConfig,
 								  std::string *portName, bool *breakEventsLogDumpOnCrcFail,
-								  bool *showGui, bool* decodeJson, bool* decodeJsonOnly);
+								  bool *showGui, bool *decodeJson, bool *decodeJsonOnly);
 
 #endif /* SRC_MAINAUXFUNCTIONS_H_ */

@@ -56,6 +56,25 @@ size_t main_make_filename_prefix (const std::string &callsign, const std::string
 }
 
 /**
+ *
+ * @param srvGetVersion reference to instance of a service
+ * @param lock reference to a mutex which guards against concurrent access to condition variable
+ * @param cond1 reference to a semaphore, which block caller until the did is read
+ * @return
+ */
+std::string main_getVersion (SrvGetVersionAndId &srvGetVersion, pthread_mutex_t &lock, sem_t &cond1)
+{
+	srvGetVersion.sendRequest ();
+
+	// wait for software version
+	pthread_mutex_lock (&lock);
+	sem_wait (&cond1);
+	pthread_mutex_unlock (&lock);
+
+	return srvGetVersion.getSoftwareVersion ();
+}
+
+/**
  * Reads a did from connected controller
  * @param did numer to read from range 0x0000u to 0xFFFFu
  * @param _srvReadDid reference to an instance of ReadDID service handler
@@ -74,10 +93,14 @@ void main_readDid (const int did, SrvReadDid &_srvReadDid, Serial &_s, pthread_m
 	pthread_mutex_unlock (&_lock);
 }
 
-std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetRunningConfig &_srvRunningConfig,
+std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetVersionAndId &_srvGetVersion,
+														SrvGetRunningConfig &_srvRunningConfig,
 														Serial &_s, pthread_mutex_t &_lock,
 														sem_t &_cond1)
 {
+
+	const std::string sw_version = main_getVersion (_srvGetVersion, _lock, _cond1);
+
 	_srvRunningConfig.sendRequest ();
 	//_s.waitForTransmissionDone ();
 	pthread_mutex_lock (&_lock);
@@ -88,7 +111,8 @@ std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetRunningConfig &_sr
 		// create configuration manager from received data. CRC validation is done inside
 		// srvRunningConfig
 		std::shared_ptr<IConfigurationManager> configurationManager =
-			std::make_shared<ConfigurationManager> (_srvRunningConfig.getConfigurationData ());
+			std::make_shared<ConfigurationManager> (_srvRunningConfig.getConfigurationData (),
+													sw_version);
 
 		return configurationManager;
 	}
@@ -106,15 +130,17 @@ std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetRunningConfig &_sr
  * @param _fileNamePrefix
  * @return
  */
-std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetRunningConfig &_srvRunningConfig,
+std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetVersionAndId &_srvGetVersion,
+														SrvGetRunningConfig &_srvRunningConfig,
 														Serial &_s, pthread_mutex_t &_lock,
 														sem_t &_cond1, std::string _fileNamePrefix)
 {
+
 	std::string callsign; // this is required to create export filename
 	std::string apiName;  // this is required to create export filename
 
 	std::shared_ptr<IConfigurationManager> configurationManager =
-		main_readConfig (_srvRunningConfig, _s, _lock, _cond1);
+		main_readConfig (_srvGetVersion, _srvRunningConfig, _s, _lock, _cond1);
 
 	IBasicConfig &basic = configurationManager->getBasicConfig ();
 	IGsmConfig &gsm = configurationManager->getGsmConfig ();
@@ -143,7 +169,8 @@ std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetRunningConfig &_sr
  * @return
  */
 std::shared_ptr<IConfigurationManager>
-main_writeConfig (std::shared_ptr<IConfigurationManager> _configManager, SrvReadDid &_srvReadDid,
+main_writeConfig (std::shared_ptr<IConfigurationManager> _configManager,
+				  SrvGetVersionAndId &_srvGetVersion, SrvReadDid &_srvReadDid,
 				  SrvEraseStartupConfig &_srvEraseConfig,
 				  SrvSendStartupConfig &_srvSendStartupConfig, BatchConfig &_batchConfig,
 				  Serial &_s, pthread_mutex_t &_lock, sem_t &_cond1)
@@ -160,6 +187,7 @@ main_writeConfig (std::shared_ptr<IConfigurationManager> _configManager, SrvRead
 	const bool configFullSet = configImporter.allSet ();
 	if (configFullSet) {
 		main_amendConfig (_configManager,
+						  _srvGetVersion,
 						  _srvReadDid,
 						  _srvEraseConfig,
 						  _srvSendStartupConfig,
@@ -186,7 +214,8 @@ main_writeConfig (std::shared_ptr<IConfigurationManager> _configManager, SrvRead
  * @param _cond1
  */
 void main_amendConfig (std::shared_ptr<IConfigurationManager> _configManager,
-					   SrvReadDid &_srvReadDid, SrvEraseStartupConfig &_srvEraseConfig,
+					   SrvGetVersionAndId &_srvGetVersion, SrvReadDid &_srvReadDid,
+					   SrvEraseStartupConfig &_srvEraseConfig,
 					   SrvSendStartupConfig &_srvSendStartupConfig, Serial &_s,
 					   pthread_mutex_t &_lock, sem_t &_cond1)
 {

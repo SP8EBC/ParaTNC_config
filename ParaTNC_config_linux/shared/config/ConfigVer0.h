@@ -17,12 +17,14 @@
 #include <string>
 #include <vector>
 
-#include "IConfig.h"
 #include "ConfigVer0_specific.h"
+#include "IConfig.h"
 
 // ============================================================================
 // BASIC Configuration Decoder/Encoder
 // ============================================================================
+
+constexpr std::string ver0SoftwareVersion = "FA10";
 
 class BasicConfig : public IBasicConfig {
   protected:
@@ -51,8 +53,6 @@ class BasicConfig : public IBasicConfig {
 		}
 		std::memcpy (&const_cast<std::vector<uint8_t> &> (configData)[offset], &value, sizeof (T));
 	}
-
-
 
   public:
 	BasicConfig (const std::vector<uint8_t> &data);
@@ -397,12 +397,13 @@ class ConfigurationManager : public IConfigurationManager {
 	UmbConfig umbConfig;
 	RtuConfig rtuConfig;
 	GsmConfig gsmConfig;
+	const std::string &softwareVersion;
 
   public:
-	ConfigurationManager (const std::vector<uint8_t> &data)
+	ConfigurationManager (const std::vector<uint8_t> &data, const std::string &swVersion)
 		: configData (data), basicConfig (configData), modeConfig (configData),
 		  sourceConfig (configData), umbConfig (configData), rtuConfig (configData),
-		  gsmConfig (configData)
+		  gsmConfig (configData), softwareVersion (swVersion)
 	{
 	}
 

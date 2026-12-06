@@ -14,6 +14,50 @@
  * This is NOT an editable configuration file where ParaTNC settings are made! Do not touch this!
  * Please look at 'station_config.h' instead to set all parameters.
  */
+// clang-format off
+/// ==================================================================================================
+///	X-MACRO HELPERS FOR SETTING BITMASKS IN config_data_compatibility_version_t
+/// ==================================================================================================
+
+/**
+ * Used to set bits in a bitmask. OR operator in front of it is required to accommodate variable
+ * number of bits in bitmask, so variable number of terms in X0macro expansion
+ */
+#define CONFIG_DATA_COMPAT_SET_BITS(ENTRY)					\
+	| (1ULL << (ENTRY))										\
+
+/**
+ * Each position (offset in a bitmask) is added to the checksum value. The checksum itself
+ * is required to detect erased memory, what might be left during update from old versions
+ */
+#define CONFIG_DATA_COMPAT_CHECKSUM_ADD_BITS(ENTRY)			\
+	+ ENTRY
+
+#define CONFIG_DATA_COMPAT_CHECKSUM_OFFSET		60ULL
+#define CONFIG_DATA_COMPAT_CHECKSUM(val)		((1 val(CONFIG_DATA_COMPAT_CHECKSUM_ADD_BITS)) & 0xFULL) << CONFIG_DATA_COMPAT_CHECKSUM_OFFSET
+
+
+/// ==================================================================================================
+///	BITS SET IN BITMASKS IN config_data_compatibility_version_t
+/// ==================================================================================================
+#define CONFIG_DATA_COMPAT_LAST					(CONFIG_DATA_COMPAT_CHECKSUM_OFFSET - 1)
+#define CONFIG_DATA_COMPAT_FANET_TRX_LATLON		(1)
+
+/// ==================================================================================================
+///	CONFIGURATION OF X-MACRO HELPERS GENERATING BITMASKS IN config_data_compatibility_version_t
+/// ==================================================================================================
+#define CONFIG_DATA_COMPAT_MODE(ENTRY)						\
+		ENTRY(CONFIG_DATA_COMPAT_FANET_TRX_LATLON)			\
+		ENTRY(CONFIG_DATA_COMPAT_LAST)						\
+
+#define CONFIG_DATA_COMPAT_BASIC(ENTRY)						\
+		ENTRY(CONFIG_DATA_COMPAT_FANET_TRX_LATLON)
+
+// clang-format on
+
+/// ==================================================================================================
+///	GLOBAL TYPEDEFS
+/// ==================================================================================================
 
 /**
  * This enum is used to configure how the ParaMETEO controller will switch to different powersave
@@ -48,6 +92,9 @@ typedef struct __attribute__ ((aligned (4))) config_data_mode_t {
 
 #define WX_DUST_SDS011_PWM	  (1 << 1)
 #define WX_DUST_SDS011_SERIAL (1 << 2)
+
+#define FANET_ENABLE			(1)
+#define FANET_TRANSMIT_WEATHER	(1 << 1)
 
 	uint8_t digi;
 
@@ -101,6 +148,12 @@ typedef struct __attribute__ ((aligned (4))) config_data_mode_t {
 
 	// only for ParaMETEO
 	uint8_t powersave_aggresive_schedule_stop;
+
+	// starting from FA11
+	uint8_t fanet_transmit;
+
+	// starting from FA11
+	uint8_t fanet_receive;
 
 } config_data_mode_t;
 
@@ -252,6 +305,23 @@ BUTTON_RESET_GSM_GPRS = 6,
 	 * only for ParaMETEO
 	 */
 	uint8_t wx_transmit_period_forced_aggresive_pwrsave;
+
+	/**
+	 * introduced in FA11 - separate coordinates for fanet frames
+	 * if for some reason they should be transmitted with different one
+	 */
+	float fanet_longitude;
+
+	/**
+	 * introduced in FA11 - separate coordinates for fanet frames
+	 * if for some reason they should be transmitted with different one
+	 */
+	float fanet_latitude;
+
+	/**
+	 * introduced in FA11
+	 */
+	uint16_t fanet_id;
 
 } config_data_basic_t;
 
@@ -503,18 +573,18 @@ typedef struct __attribute__ ((aligned (4))) config_data_gsm_t {
  * configuration data stored in the NVM is compatible with running software.
  * It is useful after firmware upgrade, which doesn't alter the configuration
  * data. Each config block has a separate entry here (like basic, mode, RTU).
- * During startup, if CRC verification is passed the software reads uint32_t
- * word for each config block, and compare with internally hardcoded value
- * If value in NVM is bigger than what application has, the app AND that
- * with a bitmask (also hardcoded) to check if it can safely ignore that.
+ * During startup, if CRC verification is passed the software reads uint64_t
+ * word for each configuration block. The word is a bitmask. Most significant
+ * nibble, four most significant bits (60, 61, 62, 63) are a sum of offsets
+ * of all bits from positions 0 to 59, which are set (to one). If any bit is
+ * set to one, it means that the configuration block has a configuration
+ * for considered feature, so the feature can use this block to configure
+ * itself - it shall not use preprogrammed sane defaults nor disable completely.
  *
  * If it cannot ignore, the configuration is too new and supposedly
  * not compatible. The application should then either restore default values,
- * or switch to different interpretation of that data - at least do something. 
+ * or switch to different interpretation of that data - do something sane. 
  *
- * If the value from NVM is less than value from application (but not equal!!!)
- * it is additionally ORed with another hardcoded bitmask. If a result of
- * this OR is bigger than application
  *
  *
  */

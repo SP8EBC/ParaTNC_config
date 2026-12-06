@@ -129,7 +129,9 @@ static void nrc_callback (uint16_t nrc)
 }
 
 static void timeout_callback (void)
-{ sem_post (&cond1); }
+{
+	sem_post (&cond1);
+}
 
 /**
  * Reading all DIDs refactored out from main function. It has a side effect by using
@@ -386,10 +388,12 @@ int main (int argc, char *argv[])
 			}
 		}
 		if (batchConfig.readConfig) {
-			configManager = main_readConfig (srvRunningConfig, s, lock, cond1, fileNamePrefix);
+			configManager =
+				main_readConfig (srvGetVersion, srvRunningConfig, s, lock, cond1, fileNamePrefix);
 		}
 		if (batchConfig.writeConfig) {
 			configManager = main_writeConfig (configManager,
+											  srvGetVersion,
 											  srvReadDid,
 											  srvEraseConfig,
 											  srvSendStartupConfig,
@@ -399,7 +403,7 @@ int main (int argc, char *argv[])
 											  cond1);
 		}
 		if (batchConfig.amendConfig) {
-			configManager = main_readConfig (srvRunningConfig, s, lock, cond1);
+			configManager = main_readConfig (srvGetVersion, srvRunningConfig, s, lock, cond1);
 
 			ConfigImporter configImporter (configManager);
 
@@ -409,6 +413,7 @@ int main (int argc, char *argv[])
 			}
 
 			main_amendConfig (configManager,
+							  srvGetVersion,
 							  srvReadDid,
 							  srvEraseConfig,
 							  srvSendStartupConfig,
@@ -421,12 +426,7 @@ int main (int argc, char *argv[])
 		}
 	}
 	else {
-		srvGetVersion.sendRequest ();
-
-		// wait for software version
-		pthread_mutex_lock (&lock);
-		sem_wait (&cond1);
-		pthread_mutex_unlock (&lock);
+		const std::string sw_version = main_getVersion (srvGetVersion, lock, cond1);
 
 		srvRunningConfig.sendRequest ();
 
@@ -439,7 +439,8 @@ int main (int argc, char *argv[])
 		std::string apiName;
 
 		configManager =
-			std::make_shared<ConfigurationManager> (srvRunningConfig.getConfigurationData ());
+			std::make_shared<ConfigurationManager> (srvRunningConfig.getConfigurationData (),
+													sw_version);
 
 		IBasicConfig &basic = configManager->getBasicConfig ();
 		IGsmConfig &gsm = configManager->getGsmConfig ();
