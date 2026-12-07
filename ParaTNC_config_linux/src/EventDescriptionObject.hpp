@@ -53,7 +53,23 @@ struct EventDescriptionObject {
 	bool asHexLparam;
 	bool asHexLParam2;
 
-	bool operator== (const EventDescriptionObject &) const = default;
+	// C++17 equivalent of defaulted member-wise comparison (= default requires C++20)
+	bool operator== (const EventDescriptionObject &other) const
+	{
+		return severity == other.severity && source == other.source &&
+			   eventId == other.eventId && eventString == other.eventString &&
+			   param == other.param && param2 == other.param2 && wparam == other.wparam &&
+			   wparam2 == other.wparam2 && wparam3 == other.wparam3 && lparam == other.lparam &&
+			   lparam2 == other.lparam2 && asHexParam == other.asHexParam &&
+			   asHexParam2 == other.asHexParam2 && asHexWparam == other.asHexWparam &&
+			   asHexWparam2 == other.asHexWparam2 && asHexWparam3 == other.asHexWparam3 &&
+			   asHexLparam == other.asHexLparam && asHexLParam2 == other.asHexLParam2;
+	}
+
+	bool operator!= (const EventDescriptionObject &other) const
+	{
+		return !(*this == other);
+	}
 };
 
 #endif /* B6E8A981_2605_4EF8_892F_538BD72403EA */

@@ -7,7 +7,7 @@
 
 #include <LogDumperTextFile.h>
 #include <exception>
-#include <format>
+#include <sstream>
 #include <iostream>
 #include <string.h>
 
@@ -911,6 +911,17 @@ enum class EventDescriptionObjectParameterSelector {
 	LPARAM2
 };
 
+/**
+ * Formats an unsigned value as lowercase hex without a prefix (C++17 replacement
+ * for std::format ("{:x}", value)).
+ */
+static std::string toHexString (uint32_t value)
+{
+	std::ostringstream stream;
+	stream << std::hex << value;
+	return stream.str ();
+}
+
 static std::string
 jsonDescriptionParametersHelper (EventDescriptionObject *jsonDescription,
 								 EventDescriptionObjectParameterSelector selector, uint32_t value)
@@ -919,65 +930,65 @@ jsonDescriptionParametersHelper (EventDescriptionObject *jsonDescription,
 	case EventDescriptionObjectParameterSelector::PARAM:
 		if (jsonDescription->asHexParam) {
 			return std::string{jsonDescription->param + ": 0x" +
-							   std::format ("{:x}", (uint8_t)value)};
+							   toHexString ((uint8_t)value)};
 		}
 		else {
 			return std::string{jsonDescription->param + ": " +
-							   std::format ("{:d}", (uint8_t)value)};
+							   std::to_string ((uint8_t)value)};
 		}
 	case EventDescriptionObjectParameterSelector::PARAM2:
 		if (jsonDescription->asHexParam2) {
 			return std::string{jsonDescription->param2 + ": 0x" +
-							   std::format ("{:x}", (uint8_t)value)};
+							   toHexString ((uint8_t)value)};
 		}
 		else {
 			return std::string{jsonDescription->param2 + ": " +
-							   std::format ("{:d}", (uint8_t)value)};
+							   std::to_string ((uint8_t)value)};
 		}
 	case EventDescriptionObjectParameterSelector::WPARAM:
 		if (jsonDescription->asHexWparam) {
 			return std::string{jsonDescription->wparam + ": 0x" +
-							   std::format ("{:x}", (uint16_t)value)};
+							   toHexString ((uint16_t)value)};
 		}
 		else {
 			return std::string{jsonDescription->wparam + ": " +
-							   std::format ("{:d}", (uint16_t)value)};
+							   std::to_string ((uint16_t)value)};
 		}
 	case EventDescriptionObjectParameterSelector::WPARAM2:
 		if (jsonDescription->asHexWparam2) {
 			return std::string{jsonDescription->wparam2 + ": 0x" +
-							   std::format ("{:x}", (uint16_t)value)};
+							   toHexString ((uint16_t)value)};
 		}
 		else {
 			return std::string{jsonDescription->wparam2 + ": " +
-							   std::format ("{:d}", (uint16_t)value)};
+							   std::to_string ((uint16_t)value)};
 		}
 	case EventDescriptionObjectParameterSelector::WPARAM3:
 		if (jsonDescription->asHexWparam3) {
 			return std::string{jsonDescription->wparam3 + ": 0x" +
-							   std::format ("{:x}", (uint16_t)value)};
+							   toHexString ((uint16_t)value)};
 		}
 		else {
 			return std::string{jsonDescription->wparam3 + ": " +
-							   std::format ("{:d}", (uint16_t)value)};
+							   std::to_string ((uint16_t)value)};
 		}
 	case EventDescriptionObjectParameterSelector::LPARAM:
 		if (jsonDescription->asHexLparam) {
 			return std::string{jsonDescription->lparam + ": 0x" +
-							   std::format ("{:x}", (uint32_t)value)};
+							   toHexString ((uint32_t)value)};
 		}
 		else {
 			return std::string{jsonDescription->lparam + ": " +
-							   std::format ("{:d}", (uint32_t)value)};
+							   std::to_string ((uint32_t)value)};
 		}
 	case EventDescriptionObjectParameterSelector::LPARAM2:
 		if (jsonDescription->asHexLParam2) {
 			return std::string{jsonDescription->lparam2 + ": 0x" +
-							   std::format ("{:x}", (uint32_t)value)};
+							   toHexString ((uint32_t)value)};
 		}
 		else {
 			return std::string{jsonDescription->lparam2 + ": " +
-							   std::format ("{:d}", (uint32_t)value)};
+							   std::to_string ((uint32_t)value)};
 		}
 	default: throw std::runtime_error ("");
 	}
