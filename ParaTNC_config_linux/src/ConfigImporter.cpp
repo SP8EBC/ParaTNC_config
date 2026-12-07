@@ -13,7 +13,7 @@ extern bool verboseLogging;
 ConfigImporter::ConfigImporter (std::shared_ptr<IConfigurationManager> configManager)
 	: configManager (configManager), currentSection (""), basicFlags (0), modeFlags (0),
 	  sourceFlags (0), umbFlags (0), rtuFlags (0), gsmFlags (0), rtuSlavesCounter (0),
-	  rtuSlaveFlags (0)
+	  rtuSlaveFlags (0), enginnering1(0), engineering2(0)
 {
 	IBasicConfig &basic = configManager->getBasicConfig ();
 

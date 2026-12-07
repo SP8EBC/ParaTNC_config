@@ -25,9 +25,6 @@ namespace Ver1 {
 // ============================================================================
 // BASIC Configuration Decoder/Encoder
 // ============================================================================
-
-constexpr std::string ver1SoftwareVersion = "FB00";
-
 class BasicConfig : public IBasicConfig {
   protected:
 	const std::vector<uint8_t> &configData;
@@ -409,14 +406,14 @@ class ConfigurationManager : public IConfigurationManager {
 	UmbConfig umbConfig;
 	RtuConfig rtuConfig;
 	GsmConfig gsmConfig;
-	const std::string &softwareVersion;
 
   public:
 	ConfigurationManager (const std::vector<uint8_t> &data, const std::string &swVersion)
 		: configData (data), basicConfig (configData), modeConfig (configData),
 		  sourceConfig (configData), umbConfig (configData), rtuConfig (configData),
-		  gsmConfig (configData), softwareVersion (swVersion)
+		  gsmConfig (configData)
 	{
+		std::cout << "I = Ver0::ConfigurationManager" << std::endl;
 	}
 
 	ConfigurationManager ();

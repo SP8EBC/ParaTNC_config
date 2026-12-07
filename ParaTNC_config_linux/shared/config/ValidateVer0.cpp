@@ -18,6 +18,11 @@ ValidateVer0::~ValidateVer0() {
 	// TODO Auto-generated destructor stub
 }
 
+/**
+ * This member function applies also for ConfigVer1.cpp/ConfigVer1.h
+ * @param dataFromTnc
+ * @return
+ */
 bool ValidateVer0::checkValidate(std::vector<uint8_t> & dataFromTnc) {
 
 	if (dataFromTnc.size() < VER0_CRC_OFFSET)

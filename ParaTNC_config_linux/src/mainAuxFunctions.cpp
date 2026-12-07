@@ -7,6 +7,7 @@
 
 #include "mainAuxFunctions.h"
 
+#include "../shared/config/SoftwareToConfigVersion.h"
 #include "../shared/services/SrvGetVersionAndId.h"
 #include "serial/Serial.h"
 #include <semaphore.h>
@@ -109,12 +110,9 @@ std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetVersionAndId &_srv
 	pthread_mutex_unlock (&_lock);
 	if (_srvRunningConfig.isValidatedOk ()) {
 		// create configuration manager from received data. CRC validation is done inside
-		// srvRunningConfig
-		std::shared_ptr<IConfigurationManager> configurationManager =
-			std::make_shared<Ver0::ConfigurationManager> (_srvRunningConfig.getConfigurationData (),
-													sw_version);
-
-		return configurationManager;
+		return SoftwareToConfigVersion::createConfigManager (
+			_srvRunningConfig.getConfigurationData (),
+			sw_version);
 	}
 	else {
 		throw std::runtime_error ("CRC validation failed for running configuration block!!");
@@ -175,8 +173,15 @@ main_writeConfig (std::shared_ptr<IConfigurationManager> _configManager,
 				  SrvSendStartupConfig &_srvSendStartupConfig, BatchConfig &_batchConfig,
 				  Serial &_s, pthread_mutex_t &_lock, sem_t &_cond1)
 {
+
+	const std::string sw_version = main_getVersion (_srvGetVersion, _lock, _cond1);
+
 	if (!_configManager) {
-		_configManager = std::make_shared<Ver0::ConfigurationManager> ();
+		if (verboseLogging) {
+			std::cout << "D = main_writeConfig, creating an instance of Configuration Manager"
+					  << std::endl;
+		}
+		_configManager = SoftwareToConfigVersion::createConfigManager (sw_version);
 	}
 	ConfigImporter configImporter (_configManager);
 	const bool importResult = configImporter.importFromFile (_batchConfig.configFileToWrite);
@@ -187,7 +192,6 @@ main_writeConfig (std::shared_ptr<IConfigurationManager> _configManager,
 	const bool configFullSet = configImporter.allSet ();
 	if (configFullSet) {
 		main_amendConfig (_configManager,
-						  _srvGetVersion,
 						  _srvReadDid,
 						  _srvEraseConfig,
 						  _srvSendStartupConfig,
@@ -214,8 +218,7 @@ main_writeConfig (std::shared_ptr<IConfigurationManager> _configManager,
  * @param _cond1
  */
 void main_amendConfig (std::shared_ptr<IConfigurationManager> _configManager,
-					   SrvGetVersionAndId &_srvGetVersion, SrvReadDid &_srvReadDid,
-					   SrvEraseStartupConfig &_srvEraseConfig,
+					   SrvReadDid &_srvReadDid, SrvEraseStartupConfig &_srvEraseConfig,
 					   SrvSendStartupConfig &_srvSendStartupConfig, Serial &_s,
 					   pthread_mutex_t &_lock, sem_t &_cond1)
 {

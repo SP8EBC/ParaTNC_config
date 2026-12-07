@@ -554,7 +554,7 @@ void GsmConfig::setAprsisPpasscode(const uint32_t passcode) { writeValue<uint32_
 ConfigurationManager::ConfigurationManager ()
 	: configData (VER1_CONFIG_BLOCK_SIZE, 0), basicConfig (configData), modeConfig (configData),
 	  sourceConfig (configData), umbConfig (configData), rtuConfig (configData),
-	  gsmConfig (configData), softwareVersion(ver1SoftwareVersion)
+	  gsmConfig (configData)
 {
 }
 

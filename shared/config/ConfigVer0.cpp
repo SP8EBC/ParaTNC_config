@@ -270,30 +270,30 @@ void BasicConfig::setWxTransmitPeriodAggressivePwrsave(uint8_t period) {
 }
 
 float BasicConfig::getFanetLongitude() const {
-    // TODO
+	throw std::invalid_argument("Not available in Pre-FB00 software");
     return 0.0f;
 }
 
 float BasicConfig::getFanetLatitude() const {
-    // TODO
+	throw std::invalid_argument("Not available in Pre-FB00 software");
     return 0.0f;
 }
 
 uint16_t BasicConfig::getFanetId() const {
-    // TODO
+	throw std::invalid_argument("Not available in Pre-FB00 software");
     return 0;
 }
 
 void BasicConfig::setFanetLongitude(float lon) {
-    // TODO
+	throw std::invalid_argument("Not available in Pre-FB00 software");
 }
 
 void BasicConfig::setFanetLatitude(float lat) {
-    // TODO
+	throw std::invalid_argument("Not available in Pre-FB00 software");
 }
 
 void BasicConfig::setFanetId(uint16_t id) {
-    // TODO
+	throw std::invalid_argument("Not available in Pre-FB00 software");
 }
 
 // ============================================================================
@@ -343,21 +343,21 @@ void ModeConfig::setPowersaveAggressiveScheduleStart(uint8_t hour) { writeValue<
 void ModeConfig::setPowersaveAggressiveScheduleStop(uint8_t hour) { writeValue<uint8_t>(VER0_CONFIG_MODE_OFSET + VER0_MODE_POWERSAVE_AGGRESSIVE_SCHEDULE_STOP, hour); }
 
 uint8_t ModeConfig::getFanetTransmit() const {
-    // TODO
+	throw std::invalid_argument("Not available in Pre-FB00 software");
     return 0;
 }
 
 uint8_t ModeConfig::getFanetReceive() const {
-    // TODO
+	throw std::invalid_argument("Not available in Pre-FB00 software");
     return 0;
 }
 
 void ModeConfig::setFanetTransmit(uint8_t txConfig) {
-    // TODO
+	throw std::invalid_argument("Not available in Pre-FB00 software");
 }
 
 void ModeConfig::setFanetReceive(uint8_t rxConfig) {
-    // TODO
+	throw std::invalid_argument("Not available in Pre-FB00 software");
 }
 
 // ============================================================================
@@ -554,7 +554,7 @@ void GsmConfig::setAprsisPpasscode(const uint32_t passcode) { writeValue<uint32_
 ConfigurationManager::ConfigurationManager ()
 	: configData (VER0_CONFIG_BLOCK_SIZE, 0), basicConfig (configData), modeConfig (configData),
 	  sourceConfig (configData), umbConfig (configData), rtuConfig (configData),
-	  gsmConfig (configData), softwareVersion(ver0SoftwareVersion)
+	  gsmConfig (configData)
 {
 }
 

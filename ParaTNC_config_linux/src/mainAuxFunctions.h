@@ -117,7 +117,7 @@ main_writeConfig (std::shared_ptr<IConfigurationManager> _configManager,
  * @return
  */
 void main_amendConfig (std::shared_ptr<IConfigurationManager> _configManager,
-					   SrvGetVersionAndId &_srvGetVersion, SrvReadDid &_srvReadDid,
+					   SrvReadDid &_srvReadDid,
 					   SrvEraseStartupConfig &_srvEraseConfig,
 					   SrvSendStartupConfig &_srvSendStartupConfig, Serial &_s,
 					   pthread_mutex_t &_lock, sem_t &_cond1);

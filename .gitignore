@@ -12,3 +12,4 @@ console-out.txt
 *.conf.bin
 
 temp/
+.cache/

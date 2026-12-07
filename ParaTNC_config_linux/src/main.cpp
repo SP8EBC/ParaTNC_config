@@ -413,7 +413,6 @@ int main (int argc, char *argv[])
 			}
 
 			main_amendConfig (configManager,
-							  srvGetVersion,
 							  srvReadDid,
 							  srvEraseConfig,
 							  srvSendStartupConfig,
