@@ -648,4 +648,9 @@ void ConfigurationManager::print (PrintVerbosity verbosity)
 	std::cout << "====================================" << std::endl;
 }
 
+uint8_t ConfigurationManager::getConfigVersion ()
+{
+	return 0u;
+}
+
 } // namespace Ver0

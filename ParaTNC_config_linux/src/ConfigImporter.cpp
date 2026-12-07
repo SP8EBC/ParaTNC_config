@@ -13,7 +13,7 @@ extern bool verboseLogging;
 ConfigImporter::ConfigImporter (std::shared_ptr<IConfigurationManager> configManager)
 	: configManager (configManager), currentSection (""), basicFlags (0), modeFlags (0),
 	  sourceFlags (0), umbFlags (0), rtuFlags (0), gsmFlags (0), rtuSlavesCounter (0),
-	  rtuSlaveFlags (0), enginnering1(0), engineering2(0)
+	  rtuSlaveFlags (0), enginnering1 (0), engineering2 (0)
 {
 	IBasicConfig &basic = configManager->getBasicConfig ();
 
@@ -28,6 +28,16 @@ ConfigImporter::ConfigImporter (std::shared_ptr<IConfigurationManager> configMan
 	basic.setBatteryScalingB (110U);
 	CONFIG_IMPORTE_SET_FLAG (basicFlags, 15); // battery scaling A
 	CONFIG_IMPORTE_SET_FLAG (basicFlags, 16); // battery scaling B
+
+	// these settings are optional. If any of those aren't set to valid geo latitude or
+	// longitude, the controller will use values from "main" latitude and longitude
+	// in basic section
+	basic.setFanetLatitude (-555.55f);
+	basic.setFanetLongitude (-555.55f);
+
+	// fanet ID don't need to be explicitly configured. In such case it is automatically
+	// generated from "ApiStationName" from GSM section
+	basic.setFanetId (0xFFFFu);
 }
 
 bool ConfigImporter::importFromFile (const std::string &filepath)
@@ -90,9 +100,24 @@ bool ConfigImporter::importFromString (const std::string &content)
 bool ConfigImporter::allSet ()
 {
 	bool result = false;
+	bool modeResult = false;
 
 	const bool basicResult = checkFlags (basicFlags, 20);
-	const bool modeResult = checkFlags (modeFlags, 19);
+	if (configManager->getConfigVersion () == 1) {
+		modeResult = checkFlags (modeFlags, 20);
+
+		// check if 'fanetTransmitWeather' is present in the configuration file,
+		// what is mandatory in Configuration Scheme ver 1 - software version
+		// FB00 and up
+		if (modeFlags & (1 << 20) == 0U) {
+			std::cout << "E = ConfigImporter::allSet, a mandatory option 'fanetTransmitWeather' is "
+						 "not typed into the config file, this program will bail out shortly!"
+					  << std::endl;
+		}
+	}
+	else if (configManager->getConfigVersion () == 0) {
+		modeResult = checkFlags (modeFlags, 19);
+	}
 	const bool sourceResult = checkFlags (sourceFlags, 3);
 	const bool umbResult = checkFlags (umbFlags, 6);
 	const bool rtuResult = checkFlags (rtuFlags, 9);
@@ -301,8 +326,8 @@ void ConfigImporter::parseBasicConfigSetting (const std::string &key, const std:
 			basic.setEngineering1 (e1 & (0xFFu ^ ENGINEERING1_INH_WX_PWR_HNDL));
 		}
 		std::cout << "---- ConfigImporter::parseBasicConfigSetting, ENGINEERING1_INH_WX_PWR_HNDL, "
-				  << "getEngineering1(): 0x" << std::hex << (int)basic.getEngineering1 () << std::dec
-				  << std::endl;
+				  << "getEngineering1(): 0x" << std::hex << (int)basic.getEngineering1 ()
+				  << std::dec << std::endl;
 	}
 	else if (key == "engineering1rs485earlyassert") { // ENGINEERING1_EARLY_TX_ASSERT
 		const uint8_t e1 = basic.getEngineering1 ();
@@ -314,8 +339,8 @@ void ConfigImporter::parseBasicConfigSetting (const std::string &key, const std:
 			basic.setEngineering1 (e1 & (0xFFu ^ ENGINEERING1_EARLY_TX_ASSERT));
 		}
 		std::cout << "---- ConfigImporter::parseBasicConfigSetting, ENGINEERING1_EARLY_TX_ASSERT, "
-				  << "getEngineering1(): 0x" << std::hex << (int)basic.getEngineering1 () << std::dec
-				  << std::endl;
+				  << "getEngineering1(): 0x" << std::hex << (int)basic.getEngineering1 ()
+				  << std::dec << std::endl;
 	}
 	else if (key == "engineering1cyclegsmpoweronnocomms") { // ENGINEERING1_PWRCYCLE_GSM_ON_NOCOMM
 		const uint8_t e1 = basic.getEngineering1 ();
@@ -326,9 +351,10 @@ void ConfigImporter::parseBasicConfigSetting (const std::string &key, const std:
 		else {
 			basic.setEngineering1 (e1 & (0xFFu ^ ENGINEERING1_PWRCYCLE_GSM_ON_NOCOMM));
 		}
-		std::cout << "---- ConfigImporter::parseBasicConfigSetting, ENGINEERING1_PWRCYCLE_GSM_ON_NOCOMM, "
-				  << "getEngineering1(): 0x" << std::hex << (int)basic.getEngineering1 () << std::dec
-				  << std::endl;
+		std::cout
+			<< "---- ConfigImporter::parseBasicConfigSetting, ENGINEERING1_PWRCYCLE_GSM_ON_NOCOMM, "
+			<< "getEngineering1(): 0x" << std::hex << (int)basic.getEngineering1 () << std::dec
+			<< std::endl;
 	}
 	else if (key == "engineering2rebootafter24h") {
 		const uint8_t e2 = basic.getEngineering2 ();
@@ -340,8 +366,8 @@ void ConfigImporter::parseBasicConfigSetting (const std::string &key, const std:
 			basic.setEngineering2 (e2 & (0xFFu ^ ENGINEERING2_REBOOT_AFTER_24));
 		}
 		std::cout << "---- ConfigImporter::parseBasicConfigSetting, ENGINEERING2_REBOOT_AFTER_24, "
-				  << "getEngineering2(): 0x" << std::hex << (int)basic.getEngineering2 () << std::dec
-				  << std::endl;
+				  << "getEngineering2(): 0x" << std::hex << (int)basic.getEngineering2 ()
+				  << std::dec << std::endl;
 	}
 	else if (key == "engineering2powercycleradiosupply") {
 		const uint8_t e2 = basic.getEngineering2 ();
@@ -353,8 +379,8 @@ void ConfigImporter::parseBasicConfigSetting (const std::string &key, const std:
 			basic.setEngineering2 (e2 & (0xFFu ^ ENGINEERING2_POWER_CYCLE_R));
 		}
 		std::cout << "---- ConfigImporter::parseBasicConfigSetting, ENGINEERING2_POWER_CYCLE_R, "
-				  << "getEngineering2(): 0x" << std::hex << (int)basic.getEngineering2 () << std::dec
-				  << std::endl;
+				  << "getEngineering2(): 0x" << std::hex << (int)basic.getEngineering2 ()
+				  << std::dec << std::endl;
 	}
 	else if (key == "batteryscalinga") {
 		basic.setBatteryScalingA (parseUint16 (value));
@@ -375,6 +401,18 @@ void ConfigImporter::parseBasicConfigSetting (const std::string &key, const std:
 	else if (key == "wxtransmitperiodaggressivepwrsave") {
 		CONFIG_IMPORTE_SET_FLAG (basicFlags, 20);
 		basic.setWxTransmitPeriodAggressivePwrsave (parseUint8 (value));
+	}
+	else if (key == "fanetlongitude" && (configManager->getConfigVersion () == 1u)) {
+		// this option is not mandatory, refer to a comment in the constructor
+		basic.setFanetLongitude (parseFloat (value));
+	}
+	else if (key == "fanetlatitude" && (configManager->getConfigVersion () == 1u)) {
+		// this option is not mandatory, refer to a comment in the constructor
+		basic.setFanetLatitude (parseFloat (value));
+	}
+	else if (key == "fanetid" && (configManager->getConfigVersion () == 1u)) {
+		// this option is not mandatory, refer to a comment in the constructor
+		basic.setFanetId (parseUint16 (value));
 	}
 	// else if (key == "udsdiagsecurityaccess") {
 	//  TODO: Currently this is not fully implemented in the controller, but the firmware
@@ -490,6 +528,18 @@ void ConfigImporter::parseModeConfigSetting (const std::string &key, const std::
 	else if (key == "powersaveaggressiveschedulestop") {
 		CONFIG_IMPORTE_SET_FLAG (modeFlags, 19);
 		mode.setPowersaveAggressiveScheduleStop (parseUint8 (value));
+	}
+	else if (key == "fanettransmitweather" && (configManager->getConfigVersion () == 1u)) {
+		CONFIG_IMPORTE_SET_FLAG (modeFlags, 20);
+		bool en = parseBoolean (value);
+		if (en) {
+			mode.setFanetReceive (FANET_ENABLE);
+			mode.setFanetTransmit (FANET_ENABLE | FANET_TRANSMIT_WEATHER);
+		}
+		else {
+			mode.setFanetReceive (0u);
+			mode.setFanetTransmit (0u);
+		}
 	}
 }
 

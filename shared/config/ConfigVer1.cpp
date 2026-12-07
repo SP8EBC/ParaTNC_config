@@ -270,30 +270,27 @@ void BasicConfig::setWxTransmitPeriodAggressivePwrsave(uint8_t period) {
 }
 
 float BasicConfig::getFanetLongitude() const {
-    // TODO
-    return 0.0f;
+    return readValue<float>(VER1_CONFIG_BASIC_OFFSET + VER1_BASIC_FANET_LONGITUDE_OFFSET);
 }
 
 float BasicConfig::getFanetLatitude() const {
-    // TODO
-    return 0.0f;
+    return readValue<float>(VER1_CONFIG_BASIC_OFFSET + VER1_BASIC_FANET_LATITUDE_OFFSET);
 }
 
 uint16_t BasicConfig::getFanetId() const {
-    // TODO
-    return 0;
+    return readValue<uint16_t>(VER1_CONFIG_BASIC_OFFSET + VER1_BASIC_FANET_ID_OFFSET);
 }
 
 void BasicConfig::setFanetLongitude(float lon) {
-    // TODO
+    writeValue<float>(VER1_CONFIG_BASIC_OFFSET + VER1_BASIC_FANET_LONGITUDE_OFFSET, lon);
 }
 
 void BasicConfig::setFanetLatitude(float lat) {
-    // TODO
+    writeValue<float>(VER1_CONFIG_BASIC_OFFSET + VER1_BASIC_FANET_LATITUDE_OFFSET, lat);
 }
 
 void BasicConfig::setFanetId(uint16_t id) {
-    // TODO
+    writeValue<uint16_t>(VER1_CONFIG_BASIC_OFFSET + VER1_BASIC_FANET_ID_OFFSET, id);
 }
 
 // ============================================================================
@@ -343,21 +340,19 @@ void ModeConfig::setPowersaveAggressiveScheduleStart(uint8_t hour) { writeValue<
 void ModeConfig::setPowersaveAggressiveScheduleStop(uint8_t hour) { writeValue<uint8_t>(VER1_CONFIG_MODE_OFSET + VER1_MODE_POWERSAVE_AGGRESSIVE_SCHEDULE_STOP, hour); }
 
 uint8_t ModeConfig::getFanetTransmit() const {
-    // TODO
-    return 0;
+    return readValue<uint8_t>(VER1_CONFIG_MODE_OFSET + VER1_MODE_FANET_TRANSMIT_OFFSET);
 }
 
 uint8_t ModeConfig::getFanetReceive() const {
-    // TODO
-    return 0;
+    return readValue<uint8_t>(VER1_CONFIG_MODE_OFSET + VER1_MODE_FANET_RECEIVE_OFFSET);
 }
 
 void ModeConfig::setFanetTransmit(uint8_t txConfig) {
-    // TODO
+    writeValue<uint8_t>(VER1_CONFIG_MODE_OFSET + VER1_MODE_FANET_TRANSMIT_OFFSET, txConfig);
 }
 
 void ModeConfig::setFanetReceive(uint8_t rxConfig) {
-    // TODO
+    writeValue<uint8_t>(VER1_CONFIG_MODE_OFSET + VER1_MODE_FANET_RECEIVE_OFFSET, rxConfig);
 }
 
 // ============================================================================

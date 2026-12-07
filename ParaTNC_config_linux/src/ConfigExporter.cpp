@@ -194,6 +194,21 @@ void ConfigExporter::exportModeConfig ()
 					mode.getPowersaveAggressiveScheduleStop (),
 					"uint8_t");
 
+		if (configManager->getConfigVersion () == 1U) {
+			// addSetting("")
+			const uint8_t fanetRx = mode.getFanetReceive ();
+			const uint8_t fanetTx = mode.getFanetTransmit ();
+
+			if ((fanetRx & FANET_ENABLE) != 0 &&
+				(fanetTx & (FANET_ENABLE | FANET_TRANSMIT_WEATHER)) ==
+					(FANET_ENABLE | FANET_TRANSMIT_WEATHER)) {
+				addSetting ("fanetTransmitWeather", true, "main switch enabling or disabling Skytraxx FANET weather frames");
+			}
+			else {
+				addSetting ("fanetTransmitWeather", false, "main switch enabling or disabling Skytraxx FANET weather frames");
+			}
+		}
+
 		iniContent << "\n";
 	}
 	catch (const std::exception &e) {
@@ -219,7 +234,10 @@ void ConfigExporter::exportSourceConfig ()
 						  SourceConfigForWhat::Humidity,
 						  source.getHumidity (),
 						  " INTERNAL or MODBUS or UMB or DAVIS_SERIAL_LOGGER");
-		addSettingSource ("wind", SourceConfigForWhat::Wind, source.getWind (), " INTERNAL or MODBUS od MODBUS_FULL or UMB");
+		addSettingSource ("wind",
+						  SourceConfigForWhat::Wind,
+						  source.getWind (),
+						  " INTERNAL or MODBUS od MODBUS_FULL or UMB");
 
 		iniContent << "\n";
 	}
@@ -336,7 +354,9 @@ void ConfigExporter::exportGsmConfig ()
 }
 
 void ConfigExporter::addSection (const std::string &sectionName)
-{ iniContent << "[" << sectionName << "]\n"; }
+{
+	iniContent << "[" << sectionName << "]\n";
+}
 
 void ConfigExporter::addSetting (const std::string &key, uint8_t value,
 								 const std::string &typeComment)

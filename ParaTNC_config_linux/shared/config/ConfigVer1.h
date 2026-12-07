@@ -433,6 +433,8 @@ class ConfigurationManager : public IConfigurationManager {
 	const std::vector<uint8_t> &getConfigData () const { return configData; }
 
 	virtual void print (PrintVerbosity verbosity);
+
+	virtual uint8_t getConfigVersion ();
 };
 
 } // namespace Ver1
