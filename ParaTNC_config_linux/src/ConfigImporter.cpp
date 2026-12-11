@@ -109,7 +109,7 @@ bool ConfigImporter::allSet ()
 		// check if 'fanetTransmitWeather' is present in the configuration file,
 		// what is mandatory in Configuration Scheme ver 1 - software version
 		// FB00 and up
-		if (modeFlags & (1 << 20) == 0U) {
+		if ((modeFlags & (1 << 20)) == 0U) {
 			std::cout << "E = ConfigImporter::allSet, a mandatory option 'fanetTransmitWeather' is "
 						 "not typed into the config file, this program will bail out shortly!"
 					  << std::endl;
@@ -123,8 +123,14 @@ bool ConfigImporter::allSet ()
 	const bool rtuResult = checkFlags (rtuFlags, 9);
 	const bool gsmResult = checkFlags (gsmFlags, 10);
 
-	if (basicResult || modeResult || sourceResult || umbResult || rtuResult || gsmResult) {
+	if (basicResult && modeResult && sourceResult && umbResult && rtuResult && gsmResult) {
 		result = true;
+	}
+	else {
+		std::cout << "E = ConfigImporter::allSet, missing configuration, modeResult: "
+				  << (int)modeResult << ", sourceResult: " << (int)sourceResult
+				  << ", umbResult: " << (int)umbResult << ", rtuResult: " << (int)rtuResult
+				  << ", gsmResult: " << (int)gsmResult << std::endl;
 	}
 
 	return result;
@@ -530,6 +536,8 @@ void ConfigImporter::parseModeConfigSetting (const std::string &key, const std::
 		mode.setPowersaveAggressiveScheduleStop (parseUint8 (value));
 	}
 	else if (key == "fanettransmitweather" && (configManager->getConfigVersion () == 1u)) {
+		// fanetTransmitWeather = false		# main switch enabling or disabling Skytraxx FANET
+		// weather frames
 		CONFIG_IMPORTE_SET_FLAG (modeFlags, 20);
 		bool en = parseBoolean (value);
 		if (en) {
@@ -776,7 +784,7 @@ void ConfigImporter::parseGsmConfigSetting (const std::string &key, const std::s
 		CONFIG_IMPORTE_SET_FLAG (gsmFlags, 6);
 		gsm.setApiStationName (parseString (value));
 	}
-	else if (key == "aprsisenabled") {
+	else if (key == "aprsisenable") {
 		CONFIG_IMPORTE_SET_FLAG (gsmFlags, 7);
 		gsm.setAprsisEnable (parseUint8 (value));
 	}
@@ -788,7 +796,7 @@ void ConfigImporter::parseGsmConfigSetting (const std::string &key, const std::s
 		CONFIG_IMPORTE_SET_FLAG (gsmFlags, 9);
 		gsm.setAprsisPort (parseUint16 (value));
 	}
-	else if (key == "aprsipasscode") {
+	else if (key == "aprsispasscode") {
 		CONFIG_IMPORTE_SET_FLAG (gsmFlags, 10);
 		gsm.setAprsisPpasscode (parseUint32 (value));
 	}

@@ -413,7 +413,7 @@ class ConfigurationManager : public IConfigurationManager {
 		  sourceConfig (configData), umbConfig (configData), rtuConfig (configData),
 		  gsmConfig (configData)
 	{
-		std::cout << "I = Ver0::ConfigurationManager" << std::endl;
+		std::cout << "I = Ver1::ConfigurationManager" << std::endl;
 	}
 
 	ConfigurationManager ();

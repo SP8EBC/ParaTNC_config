@@ -194,6 +194,12 @@ void ConfigExporter::exportModeConfig ()
 					mode.getPowersaveAggressiveScheduleStop (),
 					"uint8_t");
 
+		if (verboseLogging) {
+			std::cout
+				<< "D = ConfigExporter::exportModeConfig, configManager->getConfigVersion (): "
+				<< (int)configManager->getConfigVersion () << std::endl;
+		}
+
 		if (configManager->getConfigVersion () == 1U) {
 			// addSetting("")
 			const uint8_t fanetRx = mode.getFanetReceive ();

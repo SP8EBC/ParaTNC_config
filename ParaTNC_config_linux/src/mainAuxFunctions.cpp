@@ -102,6 +102,10 @@ std::shared_ptr<IConfigurationManager> main_readConfig (SrvGetVersionAndId &_srv
 
 	const std::string sw_version = main_getVersion (_srvGetVersion, _lock, _cond1);
 
+	if (verboseLogging) {
+		std::cout << "D = main_readConfig, sw_version: " << sw_version << std::endl;
+	}
+
 	_srvRunningConfig.sendRequest ();
 	//_s.waitForTransmissionDone ();
 	pthread_mutex_lock (&_lock);
@@ -178,10 +182,16 @@ main_writeConfig (std::shared_ptr<IConfigurationManager> _configManager,
 
 	if (!_configManager) {
 		if (verboseLogging) {
-			std::cout << "D = main_writeConfig, creating an instance of Configuration Manager"
-					  << std::endl;
+			std::cout << "D = main_writeConfig, creating an instance of Configuration Manager for "
+						 "sw_version: "
+					  << sw_version << std::endl;
 		}
 		_configManager = SoftwareToConfigVersion::createConfigManager (sw_version);
+
+		if (verboseLogging) {
+			std::cout << "D = main_writeConfig, Configuration Manager version "
+					  << (int)_configManager->getConfigVersion() << std::endl;
+		}
 	}
 	ConfigImporter configImporter (_configManager);
 	const bool importResult = configImporter.importFromFile (_batchConfig.configFileToWrite);
