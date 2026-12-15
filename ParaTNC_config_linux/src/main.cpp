@@ -438,9 +438,11 @@ int main (int argc, char *argv[])
 		std::string callsign;
 		std::string apiName;
 
-		configManager = SoftwareToConfigVersion::createConfigManager(sw_version);
-//			std::make_shared<Ver0::ConfigurationManager> (srvRunningConfig.getConfigurationData (),
-//													sw_version);
+		configManager =
+			SoftwareToConfigVersion::createConfigManager (srvRunningConfig.getConfigurationData (),
+														  sw_version);
+		//			std::make_shared<Ver0::ConfigurationManager>
+		//(srvRunningConfig.getConfigurationData (), 													sw_version);
 
 		IBasicConfig &basic = configManager->getBasicConfig ();
 		IGsmConfig &gsm = configManager->getGsmConfig ();
