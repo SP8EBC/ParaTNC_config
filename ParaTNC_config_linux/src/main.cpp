@@ -1,6 +1,7 @@
 #include "mainAuxFunctions.h"
 
 #include "../shared/config/ConfigVer0.h"
+#include "../shared/config/SoftwareToConfigVersion.h"
 #include "../shared/event_log.h"
 #include "../shared/kiss_communication_service_ids.h"
 #include "../shared/services/SrvEraseStartupConfig.h"
@@ -437,9 +438,9 @@ int main (int argc, char *argv[])
 		std::string callsign;
 		std::string apiName;
 
-		configManager =
-			std::make_shared<Ver0::ConfigurationManager> (srvRunningConfig.getConfigurationData (),
-													sw_version);
+		configManager = SoftwareToConfigVersion::createConfigManager(sw_version);
+//			std::make_shared<Ver0::ConfigurationManager> (srvRunningConfig.getConfigurationData (),
+//													sw_version);
 
 		IBasicConfig &basic = configManager->getBasicConfig ();
 		IGsmConfig &gsm = configManager->getGsmConfig ();
