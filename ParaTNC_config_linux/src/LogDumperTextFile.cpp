@@ -7,8 +7,8 @@
 
 #include <LogDumperTextFile.h>
 #include <exception>
-#include <sstream>
 #include <iostream>
+#include <sstream>
 #include <string.h>
 
 #include "../shared/event_log_strings.h"
@@ -911,6 +911,39 @@ enum class EventDescriptionObjectParameterSelector {
 	LPARAM2
 };
 
+inline static bool jsonDescriptionCheckIfEmpty (EventDescriptionObject *jsonDescription,
+												EventDescriptionObjectParameterSelector selector)
+{
+	std::string *checker = 0;
+	// clang-format off
+	switch (selector) {
+	case EventDescriptionObjectParameterSelector::PARAM:
+		checker = &jsonDescription->param; break;
+	case EventDescriptionObjectParameterSelector::PARAM2:
+		checker = &jsonDescription->param2; break;
+	case EventDescriptionObjectParameterSelector::WPARAM:
+		checker = &jsonDescription->wparam; break;
+	case EventDescriptionObjectParameterSelector::WPARAM2:
+		checker = &jsonDescription->wparam2; break;
+	case EventDescriptionObjectParameterSelector::WPARAM3:
+		checker = &jsonDescription->wparam3; break;
+	case EventDescriptionObjectParameterSelector::LPARAM:
+		checker = &jsonDescription->lparam; break;
+	case EventDescriptionObjectParameterSelector::LPARAM2:
+		checker = &jsonDescription->lparam2; break;
+	default: throw std::runtime_error ("");
+	}
+	// clang-format on
+
+	if (checker->length() == 1) {
+		if (checker->at(0) == '0') {
+			return true;
+		}
+	}
+
+	return false;
+}
+
 /**
  * Formats an unsigned value as lowercase hex without a prefix (C++17 replacement
  * for std::format ("{:x}", value)).
@@ -926,73 +959,64 @@ static std::string
 jsonDescriptionParametersHelper (EventDescriptionObject *jsonDescription,
 								 EventDescriptionObjectParameterSelector selector, uint32_t value)
 {
+	if (jsonDescriptionCheckIfEmpty (jsonDescription, selector)) {
+		return "";
+	}
+
+	// clang-format off
 	switch (selector) {
 	case EventDescriptionObjectParameterSelector::PARAM:
 		if (jsonDescription->asHexParam) {
-			return std::string{jsonDescription->param + ": 0x" +
-							   toHexString ((uint8_t)value)};
+			return std::string{jsonDescription->param + ": 0x" + toHexString ((uint8_t)value) + ","};
 		}
 		else {
-			return std::string{jsonDescription->param + ": " +
-							   std::to_string ((uint8_t)value)};
+			return std::string{jsonDescription->param + ": " + std::to_string ((uint8_t)value) + ","};
 		}
 	case EventDescriptionObjectParameterSelector::PARAM2:
 		if (jsonDescription->asHexParam2) {
-			return std::string{jsonDescription->param2 + ": 0x" +
-							   toHexString ((uint8_t)value)};
+			return std::string{jsonDescription->param2 + ": 0x" + toHexString ((uint8_t)value) + ","};
 		}
 		else {
-			return std::string{jsonDescription->param2 + ": " +
-							   std::to_string ((uint8_t)value)};
+			return std::string{jsonDescription->param2 + ": " + std::to_string ((uint8_t)value) + ","};
 		}
 	case EventDescriptionObjectParameterSelector::WPARAM:
 		if (jsonDescription->asHexWparam) {
-			return std::string{jsonDescription->wparam + ": 0x" +
-							   toHexString ((uint16_t)value)};
+			return std::string{jsonDescription->wparam + ": 0x" + toHexString ((uint16_t)value) + ","};
 		}
 		else {
-			return std::string{jsonDescription->wparam + ": " +
-							   std::to_string ((uint16_t)value)};
+			return std::string{jsonDescription->wparam + ": " + std::to_string ((uint16_t)value) + ","};
 		}
 	case EventDescriptionObjectParameterSelector::WPARAM2:
 		if (jsonDescription->asHexWparam2) {
-			return std::string{jsonDescription->wparam2 + ": 0x" +
-							   toHexString ((uint16_t)value)};
+			return std::string{jsonDescription->wparam2 + ": 0x" + toHexString ((uint16_t)value) + ","};
 		}
 		else {
-			return std::string{jsonDescription->wparam2 + ": " +
-							   std::to_string ((uint16_t)value)};
+			return std::string{jsonDescription->wparam2 + ": " + std::to_string ((uint16_t)value) + ","};
 		}
 	case EventDescriptionObjectParameterSelector::WPARAM3:
 		if (jsonDescription->asHexWparam3) {
-			return std::string{jsonDescription->wparam3 + ": 0x" +
-							   toHexString ((uint16_t)value)};
+			return std::string{jsonDescription->wparam3 + ": 0x" + toHexString ((uint16_t)value) + ","};
 		}
 		else {
-			return std::string{jsonDescription->wparam3 + ": " +
-							   std::to_string ((uint16_t)value)};
+			return std::string{jsonDescription->wparam3 + ": " + std::to_string ((uint16_t)value) + ","};
 		}
 	case EventDescriptionObjectParameterSelector::LPARAM:
 		if (jsonDescription->asHexLparam) {
-			return std::string{jsonDescription->lparam + ": 0x" +
-							   toHexString ((uint32_t)value)};
+			return std::string{jsonDescription->lparam + ": 0x" + toHexString ((uint32_t)value) + ","};
 		}
 		else {
-			return std::string{jsonDescription->lparam + ": " +
-							   std::to_string ((uint32_t)value)};
+			return std::string{jsonDescription->lparam + ": " + std::to_string ((uint32_t)value) + ","};
 		}
 	case EventDescriptionObjectParameterSelector::LPARAM2:
 		if (jsonDescription->asHexLParam2) {
-			return std::string{jsonDescription->lparam2 + ": 0x" +
-							   toHexString ((uint32_t)value)};
+			return std::string{jsonDescription->lparam2 + ": 0x" + toHexString ((uint32_t)value) + ","};
 		}
 		else {
-			return std::string{jsonDescription->lparam2 + ": " +
-							   std::to_string ((uint32_t)value)};
+			return std::string{jsonDescription->lparam2 + ": " + std::to_string ((uint32_t)value) + ","};
 		}
 	default: throw std::runtime_error ("");
 	}
-
+	// clang-format on
 	return "";
 }
 
@@ -1037,13 +1061,17 @@ void LogDumperTextFile::storeFromJsonDescription (const event_log_exposed_t *eve
 		jsonDescriptionParametersHelper (jsonDescription,
 										 EventDescriptionObjectParameterSelector::WPARAM,
 										 eventLogEntry->wparam);
-	add_cell_fmt (table, "%s, %s, %s", param.c_str(), param2.c_str(), wparam.c_str());
+	add_cell_fmt (table, "%s %s %s", param.c_str (), param2.c_str (), wparam.c_str ());
 	next_row (table);
 	set_span (table, 7, 1);
 	const std::string wparam2 =
 		jsonDescriptionParametersHelper (jsonDescription,
 										 EventDescriptionObjectParameterSelector::WPARAM2,
 										 eventLogEntry->wparam2);
+	const std::string wparam3 =
+		jsonDescriptionParametersHelper (jsonDescription,
+										 EventDescriptionObjectParameterSelector::WPARAM3,
+										 eventLogEntry->wparam3);
 	const std::string lparam =
 		jsonDescriptionParametersHelper (jsonDescription,
 										 EventDescriptionObjectParameterSelector::LPARAM,
@@ -1052,7 +1080,7 @@ void LogDumperTextFile::storeFromJsonDescription (const event_log_exposed_t *eve
 		jsonDescriptionParametersHelper (jsonDescription,
 										 EventDescriptionObjectParameterSelector::LPARAM2,
 										 eventLogEntry->lparam2);
-	add_cell_fmt (table, "%s, %s, %s", wparam2.c_str(), lparam.c_str(), lparam2.c_str());
+	add_cell_fmt (table, "%s %s %s", wparam2.c_str (), lparam.c_str (), lparam2.c_str ());
 	next_row (table);
 	set_hline (table, BORDER_SINGLE);
 }
