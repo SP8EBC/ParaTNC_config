@@ -6,6 +6,8 @@
 
 #include "ConfigImporter.h"
 
+#include <iterator>
+
 extern bool verboseLogging;
 
 #define CONFIG_IMPORTE_SET_FLAG(flag, bitpos) flag |= (1 << bitpos)
@@ -131,9 +133,143 @@ bool ConfigImporter::allSet ()
 				  << (int)modeResult << ", sourceResult: " << (int)sourceResult
 				  << ", umbResult: " << (int)umbResult << ", rtuResult: " << (int)rtuResult
 				  << ", gsmResult: " << (int)gsmResult << std::endl;
+
+		printMissingMandatoryOptions ();
 	}
 
 	return result;
+}
+
+unsigned ConfigImporter::printMissingMandatoryOptions ()
+{
+	// Names of options, indexed by a bit position in a corresponding *Flags member.
+	// nullptr marks a bit which is not mandatory or set implicitly by the importer
+	// itself (in the constructor or unconditionally in a section parser)
+	static const char *const basicNames[] = {
+		"callsign",			  // 0
+		"ssid",				  // 1
+		"latitude",			  // 2
+		"ns",				  // 3
+		"longitude",		  // 4
+		"we",				  // 5
+		"comment",			  // 6
+		"symbol",			  // 7
+		"pathType",			  // 8
+		"beaconBootup",		  // 9
+		"wxTransmitPeriod",	  // 10
+		"beaconTransmitPeriod", // 11
+		"wxDoubleTransmit",	  // 12
+		nullptr,			  // 13 - engineering1, optional
+		nullptr,			  // 14 - engineering2, optional
+		nullptr,			  // 15 - batteryScalingA, optional
+		nullptr,			  // 16 - batteryScalingB, optional
+		"buttonOneLeft",	  // 17
+		"buttonTwoRight",	  // 18
+		nullptr,			  // 19 - udsDiagSecurityAccess, set implicitly
+		"wxTransmitPeriodAggressivePwrsave", // 20
+	};
+
+	static const char *const modeNames[] = {
+		"digi",								// 0
+		"wx",								// 1
+		"wxUmb",							// 2
+		"wxModbus",							// 3
+		"wxDavis",							// 4
+		"wxMs5611OrBme",					// 5
+		"wxAnemometerConst",				// 6
+		"wxDustSensor",						// 7
+		"wxPtSensor",						// 8
+		"victron",							// 9
+		"digiViscous",						// 10
+		"digiOnlySsid",						// 11
+		"digiViscousDelay",					// 12
+		"digiDelay100msec",					// 13
+		"powersave",						// 14
+		"powersaveKeepGsm",					// 15
+		"gsm",								// 16
+		"nvmLogger",						// 17
+		"powersaveAggressiveScheduleStart", // 18
+		"powersaveAggressiveScheduleStop",	// 19
+		"fanetTransmitWeather",				// 20 - config scheme ver 1 only
+	};
+
+	static const char *const sourceNames[] = {
+		"temperature", "pressure", "humidity", "wind"};
+
+	static const char *const umbNames[] = {"slaveClass",
+										   "slaveId",
+										   "channelWindSpeed",
+										   "channelWindGust",
+										   "channelWindDirection",
+										   "channelTemperature",
+										   "channelQnh"};
+
+	static const char *const rtuNames[] = {"slaveSpeed",
+										   "slaveParity",
+										   "slaveStopBits",
+										   "useFullWindData",
+										   "temperatureSrc",
+										   "humiditySrc",
+										   "pressureSrc",
+										   "windDir",
+										   "windSpeed",
+										   "windGusts"};
+
+	static const char *const gsmNames[] = {"pin",
+										   "apn",
+										   "username",
+										   "password",
+										   "apiEnable",
+										   "apiBaseUrl",
+										   "apiStationName",
+										   "aprsisEnable",
+										   "aprsisServer",
+										   "aprsisPort",
+										   "aprsisPasscode"};
+
+	unsigned missing = 0;
+
+	// checks 'count' lowest bits of 'flags' and prints a name of every option not set
+	auto checkSection = [&missing] (const char *section, uint64_t flags,
+									const char *const *names, size_t count) {
+		for (size_t i = 0; i < count; i++) {
+			if (names[i] == nullptr) {
+				continue;
+			}
+			if ((flags & (1ULL << i)) == 0U) {
+				std::cout << "\t\tMissing option '"
+						  << names[i] << "' in section [" << section << "]" << std::endl;
+				missing++;
+			}
+		}
+	};
+
+	size_t modeCount = 0;
+	if (configManager->getConfigVersion () == 1) {
+		modeCount = 21; // bits 0 - 20, including fanetTransmitWeather
+	}
+	else if (configManager->getConfigVersion () == 0) {
+		modeCount = 20; // bits 0 - 19
+	}
+	else {
+		std::cout << "E = ConfigImporter::printMissingMandatoryOptions, unknown config version: "
+				  << (int)configManager->getConfigVersion () << std::endl;
+		throw std::out_of_range ("Unsupported configuration scheme version");
+	}
+
+	checkSection ("BasicConfig", basicFlags, basicNames, std::size (basicNames));
+	checkSection ("ModeConfig", modeFlags, modeNames, modeCount);
+	checkSection ("SourceConfig", sourceFlags, sourceNames, std::size (sourceNames));
+	checkSection ("UmbConfig", umbFlags, umbNames, std::size (umbNames));
+	checkSection ("RtuConfig", rtuFlags, rtuNames, std::size (rtuNames));
+	checkSection ("GsmConfig", gsmFlags, gsmNames, std::size (gsmNames));
+
+	if (missing != 0U) {
+		std::cout << "\t\t" << missing
+				  << " mandatory option(s) missing in total" << std::endl;
+	}
+
+	return missing;
 }
 
 std::string ConfigImporter::toLowerCase (const std::string &str)

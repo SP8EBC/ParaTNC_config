@@ -62,6 +62,13 @@ class ConfigImporter {
 	bool parseSection (const std::string &line);
 	bool parseSetting (const std::string &line);
 
+	/**
+	 * Prints on the console every mandatory option which hasn't been set
+	 * in the imported INI file, grouped by a section.
+	 * @return number of missing mandatory options
+	 */
+	unsigned printMissingMandatoryOptions ();
+
 	// Section parsers
 	void parseBasicConfigSetting (const std::string &key, const std::string &value);
 	void parseModeConfigSetting (const std::string &key, const std::string &value);
