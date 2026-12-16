@@ -632,15 +632,20 @@ void ConfigurationManager::print (PrintVerbosity verbosity)
 				  << (int)getBasicConfig ().getBeaconTransmitPeriod () << " mins" << std::endl;
 		std::cout << "C = digipeater delay: " << getModeConfig ().getDigiDelay100msec () * 100
 				  << " ms" << std::endl;
-		std::cout << "C = engineering1 : 0x" << std::hex << (int)getBasicConfig ().getEngineering1 ()
-				  << std::endl;
-		std::cout << "C = engineering2 : 0x" << std::hex << (int)getBasicConfig ().getEngineering2 ()
-				  << std::endl;
+		std::cout << "C = engineering1 : 0x" << std::hex
+				  << (int)getBasicConfig ().getEngineering1 () << std::endl;
+		std::cout << "C = engineering2 : 0x" << std::hex
+				  << (int)getBasicConfig ().getEngineering2 () << std::endl;
 		std::cout << "C = Scaling coefficients for battery voltage measurement, A: " << std::dec
 				  << getBasicConfig ().getBatteryScalingA ()
 				  << ", B: " << getBasicConfig ().getBatteryScalingB () << std::endl;
 	}
 	std::cout << "====================================" << std::endl;
+}
+
+uint8_t ConfigurationManager::getConfigVersion ()
+{
+	return 1u;
 }
 
 } // namespace Ver1

@@ -317,6 +317,12 @@ public:
     virtual const std::vector<uint8_t>& getConfigData() const = 0;
 
     virtual void print(PrintVerbosity verbosity) = 0;
+
+    /**
+     * Returns a version number, of a configuration scheme supported by this Configuration Manager
+     * @return
+     */
+    virtual uint8_t getConfigVersion() = 0;
 };
 
 #endif /* SRC_CONFIG_DECODE_ICONFIGDECODE_H_ */

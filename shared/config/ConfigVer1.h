@@ -413,7 +413,7 @@ class ConfigurationManager : public IConfigurationManager {
 		  sourceConfig (configData), umbConfig (configData), rtuConfig (configData),
 		  gsmConfig (configData)
 	{
-		std::cout << "I = Ver0::ConfigurationManager" << std::endl;
+		std::cout << "I = Ver1::ConfigurationManager" << std::endl;
 	}
 
 	ConfigurationManager ();
@@ -433,6 +433,8 @@ class ConfigurationManager : public IConfigurationManager {
 	const std::vector<uint8_t> &getConfigData () const { return configData; }
 
 	virtual void print (PrintVerbosity verbosity);
+
+	virtual uint8_t getConfigVersion ();
 };
 
 } // namespace Ver1
