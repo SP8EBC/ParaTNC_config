@@ -582,6 +582,11 @@ void ConfigurationManager::setConfigCounter (uint32_t value)
 	}
 }
 
+void ConfigurationManager::calculateAndSetCompatibility ()
+{
+	throw std::invalid_argument ("Not available in Pre-FB00 software");
+}
+
 uint32_t ConfigurationManager::calculateAndSetChecksum ()
 {
 	ValidateVer0 validate;
@@ -637,10 +642,10 @@ void ConfigurationManager::print (PrintVerbosity verbosity)
 				  << (int)getBasicConfig ().getBeaconTransmitPeriod () << " mins" << std::endl;
 		std::cout << "C = digipeater delay: " << getModeConfig ().getDigiDelay100msec () * 100
 				  << " ms" << std::endl;
-		std::cout << "C = engineering1 : 0x" << std::hex << (int)getBasicConfig ().getEngineering1 ()
-				  << std::endl;
-		std::cout << "C = engineering2 : 0x" << std::hex << (int)getBasicConfig ().getEngineering2 ()
-				  << std::endl;
+		std::cout << "C = engineering1 : 0x" << std::hex
+				  << (int)getBasicConfig ().getEngineering1 () << std::endl;
+		std::cout << "C = engineering2 : 0x" << std::hex
+				  << (int)getBasicConfig ().getEngineering2 () << std::endl;
 		std::cout << "C = Scaling coefficients for battery voltage measurement, A: " << std::dec
 				  << getBasicConfig ().getBatteryScalingA ()
 				  << ", B: " << getBasicConfig ().getBatteryScalingB () << std::endl;
@@ -651,6 +656,74 @@ void ConfigurationManager::print (PrintVerbosity verbosity)
 uint8_t ConfigurationManager::getConfigVersion ()
 {
 	return 0u;
+}
+
+// ============================================================================
+// COMPAT Decoder/Encoder
+// ============================================================================
+uint64_t CompatConfig::getGsmBlockCompat ()
+{
+	throw std::invalid_argument ("Not available in Pre-FB00 software");
+	return 0;
+}
+
+void CompatConfig::setModeBlockCompat (uint64_t val)
+{
+	throw std::invalid_argument ("Not available in Pre-FB00 software");
+}
+
+void CompatConfig::setSourcesBlockCompat (uint64_t val)
+{
+	throw std::invalid_argument ("Not available in Pre-FB00 software");
+}
+
+uint64_t CompatConfig::getBasicBlockCompat ()
+{
+	throw std::invalid_argument ("Not available in Pre-FB00 software");
+}
+
+void CompatConfig::setGsmBlockCompat (uint64_t val)
+{
+	throw std::invalid_argument ("Not available in Pre-FB00 software");
+}
+
+uint64_t CompatConfig::getModeBlockCompat ()
+{
+	throw std::invalid_argument ("Not available in Pre-FB00 software");
+	return 0;
+}
+
+void CompatConfig::setRtuBLockCompat (uint64_t val)
+{
+	throw std::invalid_argument ("Not available in Pre-FB00 software");
+}
+
+uint64_t CompatConfig::getUmbBlockCompat ()
+{
+	throw std::invalid_argument ("Not available in Pre-FB00 software");
+	return 0;
+}
+
+void CompatConfig::setUmbBlockCompat (uint64_t val)
+{
+	throw std::invalid_argument ("Not available in Pre-FB00 software");
+}
+
+uint64_t CompatConfig::getSourcesBlockCompat ()
+{
+	throw std::invalid_argument ("Not available in Pre-FB00 software");
+	return 0;
+}
+
+void CompatConfig::setBasicBlockCompat (uint64_t val)
+{
+	throw std::invalid_argument ("Not available in Pre-FB00 software");
+}
+
+uint64_t CompatConfig::getRtuBlockCompat ()
+{
+	throw std::invalid_argument ("Not available in Pre-FB00 software");
+	return 0;
 }
 
 } // namespace Ver0

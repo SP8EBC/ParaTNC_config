@@ -18,7 +18,7 @@
 #define VER1_CONFIG_UMB_OFFSET		0x140			//	Current size: 0x10, free: 0x10
 #define VER1_CONFIG_RTU_OFFSET		0x160			//	Current size: 0x54, free: 0x4C
 #define VER1_CONFIG_GSM_OFFSET		0x200			//	Current size: 0x114 - FIXME: overruns VER1_CONFIG__END__OFFSET
-#define VER1_CONFIG__END__OFFSET		0x300
+#define VER1_CONFIG_COMPAT_OFFSET	0x790
 #define VER1_CONFIG_BLOCK_SIZE		0x800
 
 #define VER1_CRC_OFFSET				0x7F8
@@ -138,6 +138,14 @@
 	#define VER1_GSM_SMS_WX_INF_FIRST_LN	12
 #define VER1_GSM_SMS_WX_INF_SECOND_OFFSET	0x105	// string - max ln 12
 	#define VER1_GSM_SMS_WX_INF_SECOND_LN	12
+
+// layout matches config_data_compatibility_version_t from firmware
+#define VER1_COMPAT_MODE_OFFSET			0x0		// uint64_t
+#define VER1_COMPAT_BASIC_OFFSET			0x8		// uint64_t
+#define VER1_COMPAT_SOURCES_OFFSET		0x10	// uint64_t
+#define VER1_COMPAT_UMB_OFFSET			0x18	// uint64_t
+#define VER1_COMPAT_RTU_OFFSET			0x20	// uint64_t
+#define VER1_COMPAT_GSM_OFFSET			0x28	// uint64_t
 
 
 #endif /* SRC_CONFIG_VER1MAP_H_ */

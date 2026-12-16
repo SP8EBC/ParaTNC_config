@@ -549,7 +549,7 @@ void GsmConfig::setAprsisPpasscode(const uint32_t passcode) { writeValue<uint32_
 ConfigurationManager::ConfigurationManager ()
 	: configData (VER1_CONFIG_BLOCK_SIZE, 0), basicConfig (configData), modeConfig (configData),
 	  sourceConfig (configData), umbConfig (configData), rtuConfig (configData),
-	  gsmConfig (configData)
+	  gsmConfig (configData), compatConfig (configData)
 {
 }
 
@@ -575,6 +575,28 @@ void ConfigurationManager::setConfigCounter (uint32_t value)
 		throw std::out_of_range (
 			"Config data not allocated while trying to set VER1_CONFIG_MODE_PGM_CNTR");
 	}
+}
+
+void ConfigurationManager::calculateAndSetCompatibility ()
+{
+	// the same expressions as used in config_data_compatibility_default (firmware,
+	// src/stored_configuration_nvm/config_data_default.c), so both stay in sync
+	// with X-macros defined in stored_configuration_nvm/config_data.h
+	const uint64_t modeCompat = CONFIG_DATA_COMPAT_CHECKSUM (CONFIG_DATA_COMPAT_MODE) |
+								0 CONFIG_DATA_COMPAT_MODE (CONFIG_DATA_COMPAT_SET_BITS);
+
+	const uint64_t basicCompat = CONFIG_DATA_COMPAT_CHECKSUM (CONFIG_DATA_COMPAT_BASIC) |
+								 0 CONFIG_DATA_COMPAT_BASIC (CONFIG_DATA_COMPAT_SET_BITS);
+
+	// blocks without any compatibility bits defined are left in 'erased' state
+	const uint64_t erased = 0xFFFFFFFFFFFFFFFFULL;
+
+	compatConfig.setModeBlockCompat (modeCompat);
+	compatConfig.setBasicBlockCompat (basicCompat);
+	compatConfig.setSourcesBlockCompat (erased);
+	compatConfig.setUmbBlockCompat (erased);
+	compatConfig.setRtuBLockCompat (erased);
+	compatConfig.setGsmBlockCompat (erased);
 }
 
 uint32_t ConfigurationManager::calculateAndSetChecksum ()
@@ -639,6 +661,11 @@ void ConfigurationManager::print (PrintVerbosity verbosity)
 		std::cout << "C = Scaling coefficients for battery voltage measurement, A: " << std::dec
 				  << getBasicConfig ().getBatteryScalingA ()
 				  << ", B: " << getBasicConfig ().getBatteryScalingB () << std::endl;
+		std::cout << "C = FANET config bitmask, Receive: 0x" << std::hex
+				  << (int)getModeConfig().getFanetReceive()
+				  << ", Transmit: 0x" << (int)getModeConfig().getFanetTransmit() << std::endl;
+		std::cout << "C = FANET custom ID: 0x" << std::hex
+				  << (int)getBasicConfig().getFanetId() << std::endl;
 	}
 	std::cout << "====================================" << std::endl;
 }
@@ -646,6 +673,73 @@ void ConfigurationManager::print (PrintVerbosity verbosity)
 uint8_t ConfigurationManager::getConfigVersion ()
 {
 	return 1u;
+}
+
+// ============================================================================
+// COMPAT Decoder/Encoder
+// ============================================================================
+CompatConfig::CompatConfig (const std::vector<uint8_t> &data) : configData (data)
+{
+}
+
+uint64_t CompatConfig::getModeBlockCompat ()
+{
+	return readValue<uint64_t> (VER1_CONFIG_COMPAT_OFFSET + VER1_COMPAT_MODE_OFFSET);
+}
+
+uint64_t CompatConfig::getBasicBlockCompat ()
+{
+	return readValue<uint64_t> (VER1_CONFIG_COMPAT_OFFSET + VER1_COMPAT_BASIC_OFFSET);
+}
+
+uint64_t CompatConfig::getSourcesBlockCompat ()
+{
+	return readValue<uint64_t> (VER1_CONFIG_COMPAT_OFFSET + VER1_COMPAT_SOURCES_OFFSET);
+}
+
+uint64_t CompatConfig::getUmbBlockCompat ()
+{
+	return readValue<uint64_t> (VER1_CONFIG_COMPAT_OFFSET + VER1_COMPAT_UMB_OFFSET);
+}
+
+uint64_t CompatConfig::getRtuBlockCompat ()
+{
+	return readValue<uint64_t> (VER1_CONFIG_COMPAT_OFFSET + VER1_COMPAT_RTU_OFFSET);
+}
+
+uint64_t CompatConfig::getGsmBlockCompat ()
+{
+	return readValue<uint64_t> (VER1_CONFIG_COMPAT_OFFSET + VER1_COMPAT_GSM_OFFSET);
+}
+
+void CompatConfig::setModeBlockCompat (uint64_t val)
+{
+	writeValue<uint64_t> (VER1_CONFIG_COMPAT_OFFSET + VER1_COMPAT_MODE_OFFSET, val);
+}
+
+void CompatConfig::setBasicBlockCompat (uint64_t val)
+{
+	writeValue<uint64_t> (VER1_CONFIG_COMPAT_OFFSET + VER1_COMPAT_BASIC_OFFSET, val);
+}
+
+void CompatConfig::setSourcesBlockCompat (uint64_t val)
+{
+	writeValue<uint64_t> (VER1_CONFIG_COMPAT_OFFSET + VER1_COMPAT_SOURCES_OFFSET, val);
+}
+
+void CompatConfig::setUmbBlockCompat (uint64_t val)
+{
+	writeValue<uint64_t> (VER1_CONFIG_COMPAT_OFFSET + VER1_COMPAT_UMB_OFFSET, val);
+}
+
+void CompatConfig::setRtuBLockCompat (uint64_t val)
+{
+	writeValue<uint64_t> (VER1_CONFIG_COMPAT_OFFSET + VER1_COMPAT_RTU_OFFSET, val);
+}
+
+void CompatConfig::setGsmBlockCompat (uint64_t val)
+{
+	writeValue<uint64_t> (VER1_CONFIG_COMPAT_OFFSET + VER1_COMPAT_GSM_OFFSET, val);
 }
 
 } // namespace Ver1

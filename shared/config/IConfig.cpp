@@ -34,3 +34,7 @@ IGsmConfig::~IGsmConfig()
 IConfigurationManager::~IConfigurationManager()
 {
 }
+
+ICompatConfig::~ICompatConfig()
+{
+}

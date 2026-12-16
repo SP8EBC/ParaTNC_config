@@ -395,6 +395,49 @@ class GsmConfig : public IGsmConfig {
 };
 
 // ============================================================================
+// COMPAT Decoder/Encoder
+// ============================================================================
+class CompatConfig : public ICompatConfig {
+  protected:
+	const std::vector<uint8_t> &configData;
+
+	template <typename T> T readValue (size_t offset) const
+	{
+		if (offset + sizeof (T) > configData.size ()) {
+			throw std::out_of_range ("Config data access out of bounds");
+		}
+		T value;
+		std::memcpy (&value, &configData[offset], sizeof (T));
+		return value;
+	}
+
+	template <typename T> void writeValue (size_t offset, T value)
+	{
+		if (offset + sizeof (T) > configData.size ()) {
+			throw std::out_of_range ("Config data access out of bounds");
+		}
+		std::memcpy (&const_cast<std::vector<uint8_t> &> (configData)[offset], &value, sizeof (T));
+	}
+
+  public:
+	CompatConfig (const std::vector<uint8_t> &data);
+	virtual ~CompatConfig () = default;
+
+	virtual uint64_t getGsmBlockCompat () override;
+	virtual void setModeBlockCompat (uint64_t val) override;
+	virtual void setSourcesBlockCompat (uint64_t val) override;
+	virtual uint64_t getBasicBlockCompat () override;
+	virtual void setGsmBlockCompat (uint64_t val) override;
+	virtual uint64_t getModeBlockCompat () override;
+	virtual void setRtuBLockCompat (uint64_t val) override;
+	virtual uint64_t getUmbBlockCompat () override;
+	virtual void setUmbBlockCompat (uint64_t val) override;
+	virtual uint64_t getSourcesBlockCompat () override;
+	virtual void setBasicBlockCompat (uint64_t val) override;
+	virtual uint64_t getRtuBlockCompat () override;
+};
+
+// ============================================================================
 // Main Configuration Manager
 // ============================================================================
 class ConfigurationManager : public IConfigurationManager {
@@ -406,12 +449,13 @@ class ConfigurationManager : public IConfigurationManager {
 	UmbConfig umbConfig;
 	RtuConfig rtuConfig;
 	GsmConfig gsmConfig;
+	CompatConfig compatConfig;
 
   public:
 	ConfigurationManager (const std::vector<uint8_t> &data, const std::string &swVersion)
 		: configData (data), basicConfig (configData), modeConfig (configData),
 		  sourceConfig (configData), umbConfig (configData), rtuConfig (configData),
-		  gsmConfig (configData)
+		  gsmConfig (configData), compatConfig (configData)
 	{
 		std::cout << "I = Ver1::ConfigurationManager" << std::endl;
 	}
@@ -424,9 +468,12 @@ class ConfigurationManager : public IConfigurationManager {
 	virtual IUmbConfig &getUmbConfig () { return umbConfig; }
 	virtual IRtuConfig &getRtuConfig () { return rtuConfig; }
 	virtual IGsmConfig &getGsmConfig () { return gsmConfig; }
+	virtual ICompatConfig &getCompatConfig () { return compatConfig; }
 
 	virtual uint32_t getConfigCounter ();
 	virtual void setConfigCounter (uint32_t value);
+
+	virtual void calculateAndSetCompatibility ();
 
 	virtual uint32_t calculateAndSetChecksum ();
 

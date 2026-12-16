@@ -40,6 +40,10 @@ ConfigImporter::ConfigImporter (std::shared_ptr<IConfigurationManager> configMan
 	// fanet ID don't need to be explicitly configured. In such case it is automatically
 	// generated from "ApiStationName" from GSM section
 	basic.setFanetId (0xFFFFu);
+
+	if (configManager->getConfigVersion () == 1) {
+		configManager->calculateAndSetCompatibility ();
+	}
 }
 
 bool ConfigImporter::importFromFile (const std::string &filepath)
@@ -91,6 +95,18 @@ bool ConfigImporter::importFromString (const std::string &content)
 			}
 		}
 
+		if (verboseLogging && (configManager->getConfigVersion() == 1)) {
+			ICompatConfig &compat = configManager->getCompatConfig ();
+
+			std::cout << "D = ConfigImporter::importFromString, getBasicBlockCompat: 0x" << std::hex
+					  << compat.getBasicBlockCompat () << std::endl;
+			std::cout << "D = ConfigImporter::importFromString, getModeBlockCompat: 0x" << std::hex
+					  << compat.getModeBlockCompat () << std::endl;
+			std::cout << "D = ConfigImporter::importFromString, getGsmBlockCompat: 0x" << std::hex
+					  << compat.getGsmBlockCompat () << std::endl;
+			std::cout << std::dec;
+		}
+
 		return true;
 	}
 	catch (const std::exception &e) {
@@ -130,9 +146,10 @@ bool ConfigImporter::allSet ()
 	}
 	else {
 		std::cout << "E = ConfigImporter::allSet, missing configuration, modeResult: "
-				  << (int)modeResult << ", sourceResult: " << (int)sourceResult
-				  << ", umbResult: " << (int)umbResult << ", rtuResult: " << (int)rtuResult
-				  << ", gsmResult: " << (int)gsmResult << std::endl;
+				  << (int)modeResult << ", basicResult: " << (int)basicResult
+				  << ", sourceResult: " << (int)sourceResult << ", umbResult: " << (int)umbResult
+				  << ", rtuResult: " << (int)rtuResult << ", gsmResult: " << (int)gsmResult
+				  << std::endl;
 
 		printMissingMandatoryOptions ();
 	}
@@ -146,26 +163,26 @@ unsigned ConfigImporter::printMissingMandatoryOptions ()
 	// nullptr marks a bit which is not mandatory or set implicitly by the importer
 	// itself (in the constructor or unconditionally in a section parser)
 	static const char *const basicNames[] = {
-		"callsign",			  // 0
-		"ssid",				  // 1
-		"latitude",			  // 2
-		"ns",				  // 3
-		"longitude",		  // 4
-		"we",				  // 5
-		"comment",			  // 6
-		"symbol",			  // 7
-		"pathType",			  // 8
-		"beaconBootup",		  // 9
-		"wxTransmitPeriod",	  // 10
-		"beaconTransmitPeriod", // 11
-		"wxDoubleTransmit",	  // 12
-		nullptr,			  // 13 - engineering1, optional
-		nullptr,			  // 14 - engineering2, optional
-		nullptr,			  // 15 - batteryScalingA, optional
-		nullptr,			  // 16 - batteryScalingB, optional
-		"buttonOneLeft",	  // 17
-		"buttonTwoRight",	  // 18
-		nullptr,			  // 19 - udsDiagSecurityAccess, set implicitly
+		"callsign",							 // 0
+		"ssid",								 // 1
+		"latitude",							 // 2
+		"ns",								 // 3
+		"longitude",						 // 4
+		"we",								 // 5
+		"comment",							 // 6
+		"symbol",							 // 7
+		"pathType",							 // 8
+		"beaconBootup",						 // 9
+		"wxTransmitPeriod",					 // 10
+		"beaconTransmitPeriod",				 // 11
+		"wxDoubleTransmit",					 // 12
+		nullptr,							 // 13 - engineering1, optional
+		nullptr,							 // 14 - engineering2, optional
+		nullptr,							 // 15 - batteryScalingA, optional
+		nullptr,							 // 16 - batteryScalingB, optional
+		"buttonOneLeft",					 // 17
+		"buttonTwoRight",					 // 18
+		nullptr,							 // 19 - udsDiagSecurityAccess, set implicitly
 		"wxTransmitPeriodAggressivePwrsave", // 20
 	};
 
@@ -193,8 +210,7 @@ unsigned ConfigImporter::printMissingMandatoryOptions ()
 		"fanetTransmitWeather",				// 20 - config scheme ver 1 only
 	};
 
-	static const char *const sourceNames[] = {
-		"temperature", "pressure", "humidity", "wind"};
+	static const char *const sourceNames[] = {"temperature", "pressure", "humidity", "wind"};
 
 	static const char *const umbNames[] = {"slaveClass",
 										   "slaveId",
@@ -230,19 +246,19 @@ unsigned ConfigImporter::printMissingMandatoryOptions ()
 	unsigned missing = 0;
 
 	// checks 'count' lowest bits of 'flags' and prints a name of every option not set
-	auto checkSection = [&missing] (const char *section, uint64_t flags,
-									const char *const *names, size_t count) {
-		for (size_t i = 0; i < count; i++) {
-			if (names[i] == nullptr) {
-				continue;
+	auto checkSection =
+		[&missing] (const char *section, uint64_t flags, const char *const *names, size_t count) {
+			for (size_t i = 0; i < count; i++) {
+				if (names[i] == nullptr) {
+					continue;
+				}
+				if ((flags & (1ULL << i)) == 0U) {
+					std::cout << "\t\tMissing option '" << names[i] << "' in section [" << section
+							  << "]" << std::endl;
+					missing++;
+				}
 			}
-			if ((flags & (1ULL << i)) == 0U) {
-				std::cout << "\t\tMissing option '"
-						  << names[i] << "' in section [" << section << "]" << std::endl;
-				missing++;
-			}
-		}
-	};
+		};
 
 	size_t modeCount = 0;
 	if (configManager->getConfigVersion () == 1) {
@@ -265,8 +281,7 @@ unsigned ConfigImporter::printMissingMandatoryOptions ()
 	checkSection ("GsmConfig", gsmFlags, gsmNames, std::size (gsmNames));
 
 	if (missing != 0U) {
-		std::cout << "\t\t" << missing
-				  << " mandatory option(s) missing in total" << std::endl;
+		std::cout << "\t\t" << missing << " mandatory option(s) missing in total" << std::endl;
 	}
 
 	return missing;

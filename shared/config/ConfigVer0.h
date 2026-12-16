@@ -395,6 +395,25 @@ class GsmConfig : public IGsmConfig {
 };
 
 // ============================================================================
+// COMPAT Decoder/Encoder
+// ============================================================================
+class CompatConfig : public ICompatConfig {
+  public:
+	virtual uint64_t getGsmBlockCompat () override;
+	virtual void setModeBlockCompat (uint64_t val) override;
+	virtual void setSourcesBlockCompat (uint64_t val) override;
+	virtual uint64_t getBasicBlockCompat () override;
+	virtual void setGsmBlockCompat (uint64_t val) override;
+	virtual uint64_t getModeBlockCompat () override;
+	virtual void setRtuBLockCompat (uint64_t val) override;
+	virtual uint64_t getUmbBlockCompat () override;
+	virtual void setUmbBlockCompat (uint64_t val) override;
+	virtual uint64_t getSourcesBlockCompat () override;
+	virtual void setBasicBlockCompat (uint64_t val) override;
+	virtual uint64_t getRtuBlockCompat () override;
+};
+
+// ============================================================================
 // Main Configuration Manager
 // ============================================================================
 class ConfigurationManager : public IConfigurationManager {
@@ -406,6 +425,7 @@ class ConfigurationManager : public IConfigurationManager {
 	UmbConfig umbConfig;
 	RtuConfig rtuConfig;
 	GsmConfig gsmConfig;
+	CompatConfig compatConfig;
 
   public:
 	ConfigurationManager (const std::vector<uint8_t> &data, const std::string &swVersion)
@@ -424,9 +444,12 @@ class ConfigurationManager : public IConfigurationManager {
 	virtual IUmbConfig &getUmbConfig () { return umbConfig; }
 	virtual IRtuConfig &getRtuConfig () { return rtuConfig; }
 	virtual IGsmConfig &getGsmConfig () { return gsmConfig; }
+	virtual ICompatConfig &getCompatConfig () { return compatConfig; }
 
 	virtual uint32_t getConfigCounter ();
 	virtual void setConfigCounter (uint32_t value);
+
+	virtual void calculateAndSetCompatibility ();
 
 	virtual uint32_t calculateAndSetChecksum ();
 

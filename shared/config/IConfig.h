@@ -282,6 +282,28 @@ public:
 };
 
 // ============================================================================
+// COMPAT Decoder/Encoder
+// ============================================================================
+class ICompatConfig {
+public:
+	virtual ~ICompatConfig();
+
+	virtual uint64_t getModeBlockCompat() = 0;
+	virtual uint64_t getBasicBlockCompat() = 0;
+	virtual uint64_t getSourcesBlockCompat() = 0;
+	virtual uint64_t getUmbBlockCompat() = 0;
+	virtual uint64_t getRtuBlockCompat() = 0;
+	virtual uint64_t getGsmBlockCompat() = 0;
+
+	virtual void setModeBlockCompat(uint64_t val) = 0;
+	virtual void setBasicBlockCompat(uint64_t val) = 0;
+	virtual void setSourcesBlockCompat(uint64_t val) = 0;
+	virtual void setUmbBlockCompat(uint64_t val) = 0;
+	virtual void setRtuBLockCompat(uint64_t val) = 0;
+	virtual void setGsmBlockCompat(uint64_t val) = 0;
+};
+
+// ============================================================================
 // Main Configuration Manager
 // ============================================================================
 class IConfigurationManager {
@@ -308,9 +330,12 @@ public:
     virtual IUmbConfig& getUmbConfig() = 0;
     virtual IRtuConfig& getRtuConfig() = 0;
     virtual IGsmConfig& getGsmConfig() = 0;
+    virtual ICompatConfig& getCompatConfig() = 0;
 
     virtual uint32_t getConfigCounter() = 0;
     virtual void setConfigCounter(uint32_t value) = 0;
+
+    virtual void calculateAndSetCompatibility() = 0;
 
     virtual uint32_t calculateAndSetChecksum() = 0;
 
