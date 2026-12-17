@@ -662,10 +662,24 @@ void ConfigurationManager::print (PrintVerbosity verbosity)
 				  << getBasicConfig ().getBatteryScalingA ()
 				  << ", B: " << getBasicConfig ().getBatteryScalingB () << std::endl;
 		std::cout << "C = FANET config bitmask, Receive: 0x" << std::hex
-				  << (int)getModeConfig().getFanetReceive()
-				  << ", Transmit: 0x" << (int)getModeConfig().getFanetTransmit() << std::endl;
-		std::cout << "C = FANET custom ID: 0x" << std::hex
-				  << (int)getBasicConfig().getFanetId() << std::endl;
+				  << (int)getModeConfig ().getFanetReceive () << ", Transmit: 0x"
+				  << (int)getModeConfig ().getFanetTransmit () << std::endl;
+		std::cout << "C = FANET custom ID: 0x" << std::hex << (int)getBasicConfig ().getFanetId ()
+				  << std::endl;
+	}
+	else if (verbosity == PrintVerbosity::COMPAT) {
+		std::cout << "=====Configuration data compatibility numbers====" << std::endl;
+		std::cout << "C = BasicBlockCompat: 0x" << std::hex
+				  << getCompatConfig ().getBasicBlockCompat () << std::endl;
+		std::cout << "C = GsmBlockCompat: 0x" << std::hex << getCompatConfig ().getGsmBlockCompat ()
+				  << std::endl;
+		std::cout << "C = ModeBlockCompat: 0x" << std::hex
+				  << getCompatConfig ().getModeBlockCompat () << std::endl;
+		std::cout << "C = RTU BlockCompat: 0x" << std::hex
+				  << getCompatConfig ().getRtuBlockCompat () << std::endl;
+		std::cout << "C = SourcesBlockCompat: 0x" << std::hex
+				  << getCompatConfig ().getSourcesBlockCompat () << std::endl;
+		std::cout << std::dec;
 	}
 	std::cout << "====================================" << std::endl;
 }

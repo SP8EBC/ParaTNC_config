@@ -319,6 +319,7 @@ public:
 		RTU,
 		GSM,
 		BRIEF_SUMMARY,
+		COMPAT,
 		FULL
 	};
 
