@@ -9,7 +9,6 @@
 CXX      ?= g++
 CXXFLAGS ?= -std=c++17 -O0 -g3 -Wall -Wextra -fmessage-length=0
 CPPFLAGS += -I. -MMD -MP
-LDFLAGS  += -L/usr/lib/x86_64-linux-gnu
 LDLIBS   += -lboost_unit_test_framework
 
 BUILD_DIR := build
