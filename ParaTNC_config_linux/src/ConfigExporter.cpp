@@ -41,16 +41,9 @@ bool ConfigExporter::exportToFile (const std::string &filepath)
 		file << iniContent.str ();
 		file.close ();
 
-		if ((configManager->getConfigVersion () == 1) && verboseLogging) {
-			ICompatConfig &compat = configManager->getCompatConfig ();
-
-			std::cout << "D = ConfigExporter::exportToFile, getBasicBlockCompat: 0x" << std::hex
-					  << compat.getBasicBlockCompat () << std::endl;
-			std::cout << "D = ConfigExporter::exportToFile, getModeBlockCompat: 0x" << std::hex
-					  << compat.getModeBlockCompat () << std::endl;
-			std::cout << "D = ConfigExporter::exportToFile, getGsmBlockCompat: 0x" << std::hex
-					  << compat.getGsmBlockCompat () << std::endl;
-			std::cout << std::dec;
+		if (verboseLogging) {
+			configManager->print(IConfigurationManager::PrintVerbosity::BRIEF_SUMMARY);
+			configManager->print(IConfigurationManager::PrintVerbosity::COMPAT);
 		}
 
 		return true;
@@ -72,18 +65,6 @@ std::string ConfigExporter::exportToString ()
 	exportUmbConfig ();
 	exportRtuConfig ();
 	exportGsmConfig ();
-
-	if ((configManager->getConfigVersion () == 1) && verboseLogging) {
-		ICompatConfig &compat = configManager->getCompatConfig ();
-
-		std::cout << "D = ConfigExporter::exportToString, getBasicBlockCompat: 0x" << std::hex
-				  << compat.getBasicBlockCompat () << std::endl;
-		std::cout << "D = ConfigExporter::exportToString, getModeBlockCompat: 0x" << std::hex
-				  << compat.getModeBlockCompat () << std::endl;
-		std::cout << "D = ConfigExporter::exportToString, getGsmBlockCompat: 0x" << std::hex
-				  << compat.getGsmBlockCompat () << std::endl;
-		std::cout << std::dec;
-	}
 
 	return iniContent.str ();
 }

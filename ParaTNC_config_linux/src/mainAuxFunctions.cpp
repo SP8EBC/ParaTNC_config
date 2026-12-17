@@ -199,6 +199,9 @@ main_writeConfig (std::shared_ptr<IConfigurationManager> _configManager,
 		throw std::runtime_error ("Configuration file malformed");
 	}
 	_configManager->print (IConfigurationManager::PrintVerbosity::BRIEF_SUMMARY);
+	if (verboseLogging) {
+		_configManager->print (IConfigurationManager::PrintVerbosity::COMPAT);
+	}
 	const bool configFullSet = configImporter.allSet ();
 	if (configFullSet) {
 		main_amendConfig (_configManager,
